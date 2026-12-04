@@ -23,7 +23,8 @@
 .Admin td.Num, .Admin th.Num { text-align: right; white-space: nowrap; }
 .Admin table a { color: #3f5f12; }
 .Admin .Muted { color: var(--pet-muted); font-size: 13px; }
-.Admin .PrepIssue { margin-top: 4px; white-space: pre; }
+.Admin .PrepIssue { margin-top: 4px; white-space: pre; font-size: 12px; }
+.Admin .LicenseTableScroll td, .Admin .LicenseTableScroll th { padding: 12px 10px; }
 /* product id on the first line, name on the second line; the column is wide enough that names do not wrap */
 .Admin td.ProductCell { min-width: 170px; white-space: nowrap; }
 

@@ -170,7 +170,7 @@ public class ExamQuestionService {
       result.add(KnowledgeArea.RESPONSIBILITY.getLabel() + " 외 분야: 서술형 1개");
     }
     if (anyEssayMissing) {
-      result.add("서술형: 1개");
+      result.add("전체 분야: 서술형 1개");
     }
     return result;
   }

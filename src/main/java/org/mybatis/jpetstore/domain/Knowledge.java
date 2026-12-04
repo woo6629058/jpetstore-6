@@ -108,6 +108,10 @@ public class Knowledge implements Serializable {
     this.source = source;
   }
 
+  public List<SourceLink> getSourceLinks() {
+    return SourceLink.parse(source);
+  }
+
   public boolean isVerified() {
     return verified;
   }
