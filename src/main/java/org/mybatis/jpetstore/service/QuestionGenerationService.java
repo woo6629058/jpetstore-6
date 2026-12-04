@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.mybatis.jpetstore.domain.Difficulty;
 import org.mybatis.jpetstore.domain.Knowledge;
@@ -113,6 +114,9 @@ public class QuestionGenerationService {
     request.setDifficulty(difficulty);
     request.setPoints(points);
     request.setCount(count);
+    request.setExistingQuestions(questionMapper.getQuestionList(productId, null, null, null).stream()
+        .filter(q -> knowledgeId.equals(q.getKnowledgeId()) && q.getStatus() != QuestionStatus.REJECTED)
+        .map(Question::getQuestion).limit(30).collect(Collectors.toList()));
 
     List<Question> drafts;
     try {

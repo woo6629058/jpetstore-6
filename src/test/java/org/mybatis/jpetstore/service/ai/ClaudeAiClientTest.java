@@ -25,6 +25,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.Difficulty;
+import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Question;
@@ -69,6 +70,22 @@ class ClaudeAiClientTest {
       assertThat(question.getKnowledgeId()).isEqualTo(1L);
       assertThat(question.getArea()).isEqualTo(KnowledgeArea.ENVIRONMENT);
     });
+    server.verify();
+  }
+
+  @Test
+  void promptHidesItemIdsAndListsExistingQuestions() {
+    Item item = new Item();
+    item.setItemId("EST-20");
+    item.setAttribute1("Adult Male");
+    QuestionGenerationRequest request = request(QuestionType.OX);
+    request.setItems(List.of(item));
+    request.setExistingQuestions(List.of("금붕어는 담수에서 기른다."));
+    server.expect(apiCall()).andExpect(bodyContains("Adult Male", "금붕어는 담수에서 기른다.")).andExpect(
+        r -> assertThat(((MockClientHttpRequest) r).getBodyAsString(StandardCharsets.UTF_8)).doesNotContain("EST-20"))
+        .andRespond(withSuccess(toolResponse("save_questions", "{\"questions\":[]}"), MediaType.APPLICATION_JSON));
+
+    assertThat(client.generateQuestions(request)).isEmpty();
     server.verify();
   }
 
