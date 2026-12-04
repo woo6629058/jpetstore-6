@@ -23,9 +23,23 @@
 
 <div id="Catalog">
 
-    <p class="ActionRow"><a class="Button" href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">Pet License 사전학습 / 시험</a>
-        <c:if test="${not licenseAvailable}"><span>시험 준비 중</span></c:if>
-    </p>
+    <div class="LicenseEntry">
+        <div class="LicenseEntryText">
+            <div class="LicenseEntryTitle">Pet License
+                <c:choose>
+                    <c:when test="${licenseAvailable}"><span class="LicenseEntryStatus Ready">응시 가능</span></c:when>
+                    <c:otherwise><span class="LicenseEntryStatus Preparing">시험 준비 중</span></c:otherwise>
+                </c:choose>
+            </div>
+            <div class="LicenseEntryNote">
+                <c:choose>
+                    <c:when test="${licenseAvailable}">입양 전에 사전학습과 시험을 마쳐야 구매할 수 있어요</c:when>
+                    <c:otherwise>사전학습은 지금 볼 수 있고, 시험은 곧 열려요</c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+        <a class="LicenseEntryButton" href="${pageContext.request.contextPath}/license/study?productId=${product.productId}"><c:choose><c:when test="${licenseAvailable}">사전학습 시작</c:when><c:otherwise>사전학습 보기</c:otherwise></c:choose></a>
+    </div>
 
     <h2>${product.name}</h2>
 

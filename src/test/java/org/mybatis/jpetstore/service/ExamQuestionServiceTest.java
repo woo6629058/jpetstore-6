@@ -128,7 +128,7 @@ class ExamQuestionServiceTest {
     assertThat(service.getShortages(policy(RiskLevel.CAUTION), knowledge())).containsExactly("책임구매: 2개 · 서술형 1개",
         "일상 관리: 1개", "장기 부재 대응: 1개");
     assertThat(service.getShortages(policy(RiskLevel.NORMAL), knowledge())).containsExactly("책임구매: 1개", "일상 관리: 1개",
-        "장기 부재 대응: 1개", "서술형: 1개");
+        "장기 부재 대응: 1개", "전체 분야: 서술형 1개");
     assertThat(service.getShortages(policy(RiskLevel.HIGH_RISK), knowledge())).containsExactly("책임구매: 3개 · 서술형 1개",
         "일상 관리: 1개", "장기 부재 대응: 1개", "책임구매 외 분야: 서술형 1개");
   }

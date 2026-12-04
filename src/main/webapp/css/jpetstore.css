@@ -350,6 +350,69 @@ body>#Banner {
   gap: 1ex;
 }
 
+/* Pet License entry on product and item pages; same palette as the study/exam pages (license.css) */
+.LicenseEntry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 620px;
+  margin: 2ex auto 1ex;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  background: #f4f6f0;
+  border: 1px solid #e0e5db;
+  border-radius: 8px;
+  text-align: left;
+}
+.LicenseEntryText {
+  flex: 1;
+  min-width: 0;
+}
+.LicenseEntryTitle {
+  color: #171917;
+  font-size: 16px;
+  font-weight: 700;
+}
+.LicenseEntryNote {
+  margin-top: 2px;
+  color: #687064;
+  font-size: 14px;
+}
+.LicenseEntryStatus {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.LicenseEntryStatus.Ready {
+  background: #e3f1cc;
+  color: #3c5711;
+}
+.LicenseEntryStatus.Preparing {
+  background: #ececec;
+  color: #555;
+}
+a.LicenseEntryButton, a.LicenseEntryButton:link, a.LicenseEntryButton:visited {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #171917;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.LicenseEntry.Compact {
+  max-width: 520px;
+}
+a.LicenseEntryButton:hover {
+  background: #3c5711;
+  color: #fff;
+}
+
 /* keep the header menu (Sign Out | My Account | Admin | ?) on one line */
 #MenuContent {
   white-space: nowrap;

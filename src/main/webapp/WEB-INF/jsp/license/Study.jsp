@@ -17,19 +17,19 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
 
 <div id="Catalog" class="License LicenseStudy">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
     <div class="LicenseStudyIntro">
-    <header class="LicenseHeading">
-        <h2><c:out value="${product.name}" /> 사전학습</h2>
-        <p class="LicenseLead">함께 살기 전에 알아두면 좋은 것들</p>
-        <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
-    </header>
     <figure class="LicensePetPortrait">
         <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
     </figure>
+    <header class="LicenseHeading">
+        <h2><c:out value="${product.name}" /> 사전학습</h2>
+        <p class="LicenseLead">학습을 마치고 시험에 합격하면 입양할 수 있어요</p>
+        <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
+    </header>
     </div>
     <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicenseText"><c:out value="${preparationIssue}" /></p></div></c:if>
     <c:if test="${policy.riskLevel == 'HIGH_RISK'}"><div class="LicenseNotice"><strong>입양 전에 꼭 확인해 주세요</strong><p>가정 사육의 어려움과 필요한 전문 시설을 먼저 확인해 주세요. 책임구매 서술형 문제가 포함됩니다.</p></div></c:if>
@@ -47,7 +47,7 @@
                     <h4><c:out value="${knowledge.title}" /> <c:if test="${knowledge.importance == 'HIGH'}"><span class="LicenseBadge">중요</span></c:if></h4>
                     <p class="LicenseText"><c:out value="${knowledge.content}" /></p>
                     <c:if test="${not empty knowledge.keyConcepts}"><p>핵심 개념: <c:forEach var="concept" items="${knowledge.keyConcepts}" varStatus="s"><c:if test="${not s.first}"> · </c:if><c:out value="${concept}" /></c:forEach></p></c:if>
-                    <p class="LicenseSource">출처: <c:out value="${knowledge.source}" /></p>
+                    <p class="LicenseSource">출처: <c:forEach var="link" items="${knowledge.sourceLinks}" varStatus="ls"><c:if test="${not ls.first}"> · </c:if><c:choose><c:when test="${not empty link.url}"><a href="<c:out value="${link.url}" />" target="_blank" rel="noopener noreferrer"><c:out value="${link.label}" /></a></c:when><c:otherwise><c:out value="${link.label}" /></c:otherwise></c:choose></c:forEach></p>
                     </div>
                 </article>
             </c:forEach>
