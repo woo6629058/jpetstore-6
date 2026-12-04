@@ -92,7 +92,8 @@ class PetLicenseControllerTest {
   void storesStudyCompletionForSessionMember() {
     signIn();
     String token = controller.token(session);
-    assertThat(controller.complete("FI-FW-02", token, session)).isEqualTo("redirect:/license/study?productId=FI-FW-02");
+    assertThat(controller.complete("FI-FW-02", token, session))
+        .isEqualTo("redirect:/license/study?productId=FI-FW-02#exam-guide");
     verify(studyService).completeStudy("j2ee", "FI-FW-02");
   }
 
