@@ -44,4 +44,7 @@ public interface ExamMapper {
   /** Updates status, score, result, submit time and retry time. */
   int updateExam(Exam exam);
 
+  /** Removes records of an owned, locked exam during an explicit Goldfish reset. */
+  int deleteExam(long examId);
+
 }

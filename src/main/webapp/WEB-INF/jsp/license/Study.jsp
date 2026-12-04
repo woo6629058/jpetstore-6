@@ -17,15 +17,20 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
 
 <div id="Catalog" class="License LicenseStudy">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
+    <div class="LicenseStudyIntro">
     <header class="LicenseHeading">
         <h2><c:out value="${product.name}" /> 사전학습</h2>
         <p class="LicenseLead">함께 살기 전에 알아두면 좋은 것들</p>
         <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
     </header>
+    <figure class="LicensePetPortrait">
+        <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
+    </figure>
+    </div>
     <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicenseText"><c:out value="${preparationIssue}" /></p></div></c:if>
     <c:if test="${policy.riskLevel == 'HIGH_RISK'}"><div class="LicenseNotice"><strong>입양 전에 꼭 확인해 주세요</strong><p>가정 사육의 어려움과 필요한 전문 시설을 먼저 확인해 주세요. 책임구매 서술형 문제가 포함됩니다.</p></div></c:if>
     <nav class="LicenseNav LicenseStudyNav" aria-label="학습 분야">
@@ -38,19 +43,6 @@
             <c:if test="${empty area.value}"><p class="LicenseEmpty">이 분야의 검증된 학습 자료를 준비하고 있습니다.</p></c:if>
             <c:forEach var="knowledge" items="${area.value}" varStatus="knowledgeStatus">
                 <article class="LicensePanel LicenseKnowledge">
-                    <c:if test="${areaStatus.first and knowledgeStatus.first}">
-                        <figure class="LicensePetPortrait">
-                            <c:choose>
-                                <c:when test="${product.productId == 'FI-FW-02'}"><img src="${pageContext.request.contextPath}/images/fish3.gif" alt="금붕어" /></c:when>
-                                <c:when test="${product.categoryId == 'BIRDS'}"><img src="${pageContext.request.contextPath}/images/birds_icon.gif" alt="조류" /></c:when>
-                                <c:when test="${product.categoryId == 'CATS'}"><img src="${pageContext.request.contextPath}/images/cats_icon.gif" alt="고양이" /></c:when>
-                                <c:when test="${product.categoryId == 'DOGS'}"><img src="${pageContext.request.contextPath}/images/dogs_icon.gif" alt="강아지" /></c:when>
-                                <c:when test="${product.categoryId == 'REPTILES'}"><img src="${pageContext.request.contextPath}/images/reptiles_icon.gif" alt="파충류" /></c:when>
-                                <c:otherwise><img src="${pageContext.request.contextPath}/images/fish_icon.gif" alt="물고기" /></c:otherwise>
-                            </c:choose>
-                            <figcaption><c:out value="${product.name}" /></figcaption>
-                        </figure>
-                    </c:if>
                     <div class="LicenseKnowledgeBody">
                     <h4><c:out value="${knowledge.title}" /> <c:if test="${knowledge.importance == 'HIGH'}"><span class="LicenseBadge">중요</span></c:if></h4>
                     <p class="LicenseText"><c:out value="${knowledge.content}" /></p>
@@ -107,6 +99,17 @@
             <c:forEach var="previous" items="${history}"><tr><td><fmt:formatDate value="${previous.startedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></td><td><c:out value="${previous.status.label}" /></td><td><c:choose><c:when test="${previous.status == 'DONE'}">${previous.totalScore} / 100점</c:when><c:otherwise>미확정</c:otherwise></c:choose></td><td><a href="${pageContext.request.contextPath}/license/result?examId=${previous.examId}">시험 보기</a></td></tr></c:forEach>
         </table></div>
     </c:otherwise></c:choose>
+    <c:if test="${product.productId == 'FI-FW-02' and not empty history}">
+        <section class="LicenseReset" aria-labelledby="goldfish-reset-title">
+            <h3 class="SectionTitle" id="goldfish-reset-title">금붕어 시험 결과 초기화</h3>
+            <p>진행 중인 시험을 포함한 본인의 금붕어 점수·답안·응시 이력을 삭제하고 다시 응시합니다. 삭제한 기록은 복구할 수 없으며 학습 완료 기록은 유지됩니다.</p>
+            <form method="post" action="${pageContext.request.contextPath}/license/exam/reset-goldfish">
+                <input type="hidden" name="licenseToken" value="${licenseToken}" />
+                <label><input type="checkbox" name="confirmed" value="true" required="required" /> 진행 중인 시험을 포함한 금붕어 시험 기록 삭제에 동의합니다.</label>
+                <div class="FormActions"><button type="submit">시험 결과 초기화</button></div>
+            </form>
+        </section>
+    </c:if>
 </div>
 <script src="${pageContext.request.contextPath}/js/license-study.js?v=20261201-5" defer="defer"></script>
 <div class="PageEnd"></div>

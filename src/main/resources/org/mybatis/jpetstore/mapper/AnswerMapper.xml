@@ -60,4 +60,8 @@
     WHERE exam_question_id = #{examQuestionId}
   </update>
 
+  <delete id="deleteAnswersByExam">
+    DELETE FROM pet_answer WHERE exam_question_id IN (SELECT exam_question_id FROM pet_exam_question WHERE exam_id = #{examId})
+  </delete>
+
 </mapper>

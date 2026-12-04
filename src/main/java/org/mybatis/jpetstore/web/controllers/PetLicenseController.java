@@ -108,6 +108,7 @@ public class PetLicenseController {
     model.addAttribute("retryDays", examService.getRetryDays());
     model.addAttribute("knowledgeByArea", grouped);
     model.addAttribute("product", product);
+    model.addAttribute("studyImage", studyImage(product));
     model.addAttribute("policy", studyService.getPolicy(productId));
     model.addAttribute("studyLog", studyService.getStudyLog(userId, productId));
     model.addAttribute("blockReason", examService.getBlockReason(userId, productId));
@@ -121,6 +122,17 @@ public class PetLicenseController {
     checkToken(session, licenseToken);
     studyService.completeStudy(member(session), productId);
     return "redirect:/license/study?productId=" + productId;
+  }
+
+  @PostMapping("/exam/reset-goldfish")
+  public String resetGoldfish(@RequestParam String licenseToken,
+      @RequestParam(defaultValue = "false") boolean confirmed, HttpSession session) {
+    checkToken(session, licenseToken);
+    if (!confirmed) {
+      throw new IllegalStateException("시험 결과 삭제에 동의한 뒤 초기화해 주세요.");
+    }
+    examService.resetGoldfishResults(member(session));
+    return "redirect:/license/study?productId=FI-FW-02";
   }
 
   @PostMapping("/exam/start")
@@ -196,6 +208,26 @@ public class PetLicenseController {
   public String invalidState(IllegalStateException exception, Model model) {
     model.addAttribute("message", exception.getMessage());
     return "common/Error";
+  }
+
+  private String studyImage(Product product) {
+    if ("FI-FW-02".equals(product.getProductId())) {
+      return "fish2.gif";
+    }
+    if (product.getDescription() != null) {
+      java.util.regex.Matcher image = java.util.regex.Pattern
+          .compile("images/((?:bird|cat|dog|fish|snake|lizard)[1-6]\\.gif)").matcher(product.getDescription());
+      if (image.find()) {
+        return image.group(1);
+      }
+    }
+    return switch (String.valueOf(product.getCategoryId())) {
+      case "DOGS" -> "dogs_icon.gif";
+      case "CATS" -> "cats_icon.gif";
+      case "BIRDS" -> "birds_icon.gif";
+      case "REPTILES" -> "reptiles_icon.gif";
+      default -> "fish_icon.gif";
+    };
   }
 
   private boolean authenticated(HttpSession session) {

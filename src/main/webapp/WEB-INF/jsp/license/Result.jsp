@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261202-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261203-3" />
 
 <div id="BackLink"><a href="${pageContext.request.contextPath}/license/study?productId=${exam.productId}">학습 및 응시 이력 보기</a></div>
 <div class="ClearFloat"></div>

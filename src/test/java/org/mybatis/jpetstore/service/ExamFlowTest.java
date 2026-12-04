@@ -311,6 +311,64 @@ class ExamFlowTest {
     assertThat(examService.getPreparationIssue("FI-FW-02")).contains("책임구매");
   }
 
+  @Test
+  void goldfishResetDeletesOnlyOwnExamDataAndKeepsStudyCompletion() {
+    Exam exam = start();
+    examService.submit("j2ee", exam.getExamId(), correctAnswers(exam));
+    gradingService.grade("j2ee", exam.getExamId());
+    studyService.completeStudy("ACID", "FI-FW-02");
+    Exam otherMember = examService.start("ACID", "FI-FW-02");
+    jdbc.update("INSERT INTO pet_exam (userid,productid,status,pass_score,started_at) "
+        + "VALUES ('j2ee','K9-DL-01','DONE',80,CURRENT_TIMESTAMP)");
+
+    examService.resetGoldfishResults("j2ee");
+
+    assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
+    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM pet_answer", Integer.class)).isZero();
+    assertThat(
+        jdbc.queryForObject("SELECT COUNT(*) FROM pet_exam_question WHERE exam_id=?", Integer.class, exam.getExamId()))
+            .isZero();
+    assertThat(examService.getOwnedExam("ACID", otherMember.getExamId())).isNotNull();
+    assertThat(examService.getHistory("j2ee", "K9-DL-01")).hasSize(1);
+    assertThat(studyService.getStudyLog("j2ee", "FI-FW-02")).isNotNull();
+    assertThat(examService.getBlockReason("j2ee", "FI-FW-02")).isEmpty();
+    assertThat(examService.start("j2ee", "FI-FW-02").getExamId()).isNotEqualTo(exam.getExamId());
+  }
+
+  @Test
+  void goldfishResetRejectsAnExamWaitingForGrading() {
+    Exam exam = start();
+    examService.submit("j2ee", exam.getExamId(), correctAnswers(exam));
+    assertThatThrownBy(() -> examService.resetGoldfishResults("j2ee")).isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("채점 중");
+    assertThat(examService.getOwnedExam("j2ee", exam.getExamId()).getStatus()).isEqualTo(ExamStatus.SUBMITTED);
+    assertThat(examService.getQuestions("j2ee", exam.getExamId())).isNotEmpty();
+  }
+
+  @Test
+  void goldfishResetAlsoCancelsAnUnsubmittedExam() {
+    Exam exam = start();
+    examService.resetGoldfishResults("j2ee");
+    assertThat(examService.getHistory("j2ee", "FI-FW-02")).isEmpty();
+    assertThat(
+        jdbc.queryForObject("SELECT COUNT(*) FROM pet_exam_question WHERE exam_id=?", Integer.class, exam.getExamId()))
+            .isZero();
+    assertThat(studyService.getStudyLog("j2ee", "FI-FW-02")).isNotNull();
+  }
+
+  @Test
+  void goldfishResetProtectsIssuedCertificates() {
+    Exam exam = start();
+    examService.submit("j2ee", exam.getExamId(), correctAnswers(exam));
+    gradingService.grade("j2ee", exam.getExamId());
+    jdbc.update("INSERT INTO pet_certificate (cert_no,exam_id,userid,productid,score,issued_at) "
+        + "VALUES ('RESET-TEST',?,'j2ee','FI-FW-02',100,CURRENT_TIMESTAMP)", exam.getExamId());
+    assertThatThrownBy(() -> examService.resetGoldfishResults("j2ee")).isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("인증서");
+    assertThat(examService.getHistory("j2ee", "FI-FW-02")).hasSize(1);
+    assertThat(examService.getAnswers("j2ee", exam.getExamId())).isNotEmpty();
+  }
+
   private void addResponsibilityQuestions() {
     jdbc.update(
         "INSERT INTO pet_question (question_id,productid,knowledge_id,area,type,difficulty,points,question,answer,"

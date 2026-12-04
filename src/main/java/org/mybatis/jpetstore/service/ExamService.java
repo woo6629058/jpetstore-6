@@ -145,6 +145,28 @@ public class ExamService {
     return exam;
   }
 
+  /** Resets only the member's Goldfish exams outside grading; study completion remains available. */
+  @Transactional
+  public void resetGoldfishResults(String userId) {
+    String productId = "FI-FW-02";
+    examMapper.lockUser(userId);
+    if (certificateMapper.getCertificateByUserAndProduct(userId, productId) != null) {
+      throw new IllegalStateException("인증서가 발급된 시험 결과는 초기화할 수 없습니다.");
+    }
+    List<Exam> exams = getHistory(userId, productId);
+    for (Exam saved : exams) {
+      Exam exam = requireOwner(userId, examMapper.getExamForUpdate(saved.getExamId()));
+      if (exam.getStatus() != ExamStatus.DONE && exam.getStatus() != ExamStatus.READY) {
+        throw new IllegalStateException("채점 중인 시험을 마친 뒤 초기화해 주세요.");
+      }
+    }
+    for (Exam exam : exams) {
+      answerMapper.deleteAnswersByExam(exam.getExamId());
+      questionMapper.deleteExamQuestionsByExam(exam.getExamId());
+      examMapper.deleteExam(exam.getExamId());
+    }
+  }
+
   public Exam getOwnedExam(String userId, long examId) {
     return requireOwner(userId, examMapper.getExam(examId));
   }
