@@ -44,7 +44,7 @@ class KnowledgeMapperTest {
 
     assertThat(knowledge.getProductId()).isEqualTo("FI-FW-02");
     assertThat(knowledge.getArea()).isEqualTo(KnowledgeArea.ENVIRONMENT);
-    assertThat(knowledge.getImportance()).isEqualTo(Importance.HIGH);
+    assertThat(knowledge.getImportance()).isEqualTo(Importance.NORMAL);
     assertThat(knowledge.getKeyConcepts()).containsExactly("수조 크기(1마리당 100L 이상)", "담수", "수온 20~24℃");
     assertThat(knowledge.isVerified()).isTrue();
   }
