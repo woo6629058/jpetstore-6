@@ -21,18 +21,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Answer;
+import org.mybatis.jpetstore.domain.Certificate;
 import org.mybatis.jpetstore.domain.Exam;
 import org.mybatis.jpetstore.domain.ExamQuestion;
+import org.mybatis.jpetstore.domain.ExamResult;
 import org.mybatis.jpetstore.domain.ExamStatus;
+import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
 import org.mybatis.jpetstore.service.GradingService;
 import org.mybatis.jpetstore.service.StudyService;
@@ -53,17 +59,21 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/license")
 public class PetLicenseController {
 
+  private static final Pattern IMAGE_SOURCE = Pattern.compile("(?i)\\bsrc\\s*=\\s*[\\\"']?([^\\\"'\\s>]+)");
+
   private final StudyService studyService;
   private final ExamService examService;
   private final GradingService gradingService;
   private final CatalogService catalogService;
+  private final CertificateService certificateService;
 
   public PetLicenseController(StudyService studyService, ExamService examService, GradingService gradingService,
-      CatalogService catalogService) {
+      CatalogService catalogService, CertificateService certificateService) {
     this.studyService = studyService;
     this.examService = examService;
     this.gradingService = gradingService;
     this.catalogService = catalogService;
+    this.certificateService = certificateService;
   }
 
   @ModelAttribute("licenseToken")
@@ -182,6 +192,9 @@ public class PetLicenseController {
     }
     model.addAttribute("exam", exam);
     model.addAttribute("product", catalogService.getProduct(exam.getProductId()));
+    if (exam.getStatus() == ExamStatus.DONE && exam.getResult() == ExamResult.PASS) {
+      model.addAttribute("certificate", certificateService.issueForPassedExam(userId, examId));
+    }
     if (exam.getStatus() == ExamStatus.DONE) {
       List<ExamQuestion> questions = examService.getQuestions(userId, examId);
       Map<Long, Answer> answers = examService.getAnswers(userId, examId).stream()
@@ -203,6 +216,64 @@ public class PetLicenseController {
       model.addAttribute("weakAreas", weakAreas);
     }
     return "license/Result";
+  }
+
+  @GetMapping("/certificates")
+  public String certificates(HttpSession session, Model model) {
+    List<Certificate> certificates = certificateService.getByUser(member(session));
+    Map<String, Product> products = new LinkedHashMap<>();
+    for (Certificate certificate : certificates) {
+      products.computeIfAbsent(certificate.getProductId(), catalogService::getProduct);
+    }
+    model.addAttribute("certificates", certificates);
+    model.addAttribute("certificateProducts", products);
+    return "license/Certificates";
+  }
+
+  @GetMapping("/certificate")
+  public String certificate(@RequestParam String certNo, Model model) {
+    Certificate certificate = certificateService.getByNumber(certNo);
+    if (certificate == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return certificateView(certificate, model);
+  }
+
+  @GetMapping("/certificate/print")
+  public String printCertificate(@RequestParam String certNo, HttpSession session, Model model) {
+    Certificate certificate = certificateService.getByNumber(certNo);
+    String userId = member(session);
+    if (certificate == null || !userId.equals(certificate.getUserId())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return certificateView(certificate, model);
+  }
+
+  private String certificateView(Certificate certificate, Model model) {
+    Exam exam = examService.getOwnedExam(certificate.getUserId(), certificate.getExamId());
+    Product product = catalogService.getProduct(certificate.getProductId());
+    List<Item> items = catalogService.getItemListByProduct(certificate.getProductId());
+    Item certificateItem = items.isEmpty() ? null : items.get(0);
+    model.addAttribute("certificate", certificate);
+    model.addAttribute("exam", exam);
+    model.addAttribute("product", product);
+    model.addAttribute("certificateItem", certificateItem);
+    model.addAttribute("certificateImage",
+        imageFilename(certificateItem == null ? product : certificateItem.getProduct()));
+    return "license/CertificatePrint";
+  }
+
+  private String imageFilename(Product product) {
+    if (product == null || product.getDescription() == null) {
+      return null;
+    }
+    Matcher matcher = IMAGE_SOURCE.matcher(product.getDescription());
+    if (!matcher.find()) {
+      return null;
+    }
+    String source = matcher.group(1);
+    String filename = source.substring(source.lastIndexOf('/') + 1);
+    return filename.matches("[A-Za-z0-9._-]+") ? filename : null;
   }
 
   @ExceptionHandler(IllegalStateException.class)

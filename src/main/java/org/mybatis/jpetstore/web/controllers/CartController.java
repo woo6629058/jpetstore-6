@@ -24,6 +24,7 @@ import org.mybatis.jpetstore.domain.Cart;
 import org.mybatis.jpetstore.domain.CartItem;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -45,6 +46,9 @@ public class CartController {
   /** The catalog service. */
   @Autowired
   private CatalogService catalogService;
+
+  @Autowired
+  private CertificateService certificateService;
 
   /**
    * Get cart.
@@ -99,12 +103,27 @@ public class CartController {
       return ERROR_VIEW;
     }
     Cart cart = getCart(session);
+    Item item = cart.getCartItemList().stream().filter(cartItem -> workingItemId.equals(cartItem.getItem().getItemId()))
+        .map(CartItem::getItem).findFirst().orElseGet(() -> catalogService.getItem(workingItemId));
+    if (item == null) {
+      model.addAttribute("message", "Invalid item ID: cannot add item to cart.");
+      return ERROR_VIEW;
+    }
+    AccountController.AccountSession account = (AccountController.AccountSession) session.getAttribute("accountBean");
+    String userId = account != null && account.isAuthenticated() ? account.getAccount().getUsername() : null;
+    if (item.getProduct() != null) {
+      try {
+        certificateService.requirePurchaseEligibility(userId, item.getProduct().getProductId());
+      } catch (IllegalStateException exception) {
+        model.addAttribute("message", exception.getMessage());
+        model.addAttribute("cart", cart);
+        return "cart/Cart";
+      }
+    }
     if (cart.containsItemId(workingItemId)) {
       cart.incrementQuantityByItemId(workingItemId);
     } else {
-      boolean isInStock = catalogService.isItemInStock(workingItemId);
-      Item item = catalogService.getItem(workingItemId);
-      cart.addItem(item, isInStock);
+      cart.addItem(item, catalogService.isItemInStock(workingItemId));
     }
     model.addAttribute("cart", cart);
     return "cart/Cart";
@@ -184,7 +203,25 @@ public class CartController {
    */
   @GetMapping("/checkout")
   public String checkOut(HttpSession session, Model model) {
-    model.addAttribute("cart", getCart(session));
+    Cart cart = getCart(session);
+    AccountController.AccountSession account = (AccountController.AccountSession) session.getAttribute("accountBean");
+    if (account != null && account.isAuthenticated()) {
+      Iterator<CartItem> items = cart.getAllCartItems();
+      while (items.hasNext()) {
+        Item item = items.next().getItem();
+        if (item.getProduct() != null) {
+          try {
+            certificateService.requirePurchaseEligibility(account.getAccount().getUsername(),
+                item.getProduct().getProductId());
+          } catch (IllegalStateException exception) {
+            model.addAttribute("message", exception.getMessage());
+            model.addAttribute("cart", cart);
+            return "cart/Cart";
+          }
+        }
+      }
+    }
+    model.addAttribute("cart", cart);
     return "cart/Checkout";
   }
 

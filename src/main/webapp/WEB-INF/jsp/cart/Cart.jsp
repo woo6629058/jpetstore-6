@@ -20,6 +20,7 @@
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
 
 <div id="Catalog">
+    <c:if test="${not empty message}"><div class="LicenseNotice" role="alert"><c:out value="${message}" /> <a href="${pageContext.request.contextPath}/license/certificates">인증서 확인</a></div></c:if>
 
     <div id="Cart">
 

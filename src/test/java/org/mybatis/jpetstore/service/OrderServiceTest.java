@@ -59,6 +59,8 @@ class OrderServiceTest {
   /** The sequence mapper. */
   @Mock
   private SequenceMapper sequenceMapper;
+  @Mock
+  private CertificateService certificateService;
 
   /** The order service. */
   @InjectMocks

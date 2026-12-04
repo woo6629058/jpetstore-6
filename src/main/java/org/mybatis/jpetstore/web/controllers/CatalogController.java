@@ -15,12 +15,17 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -45,6 +50,8 @@ public class CatalogController {
 
   @Autowired
   private ExamService examService;
+  @Autowired
+  private CertificateService certificateService;
 
   /**
    * View main.
@@ -88,13 +95,15 @@ public class CatalogController {
    * @return the string
    */
   @GetMapping("/viewProduct")
-  public String viewProduct(@RequestParam(value = "productId", required = false) String productId, Model model) {
+  public String viewProduct(@RequestParam(value = "productId", required = false) String productId, HttpSession session,
+      Model model) {
     if (productId != null) {
       List<Item> itemList = catalogService.getItemListByProduct(productId);
       Product product = catalogService.getProduct(productId);
       model.addAttribute("itemList", itemList);
       model.addAttribute("product", product);
       model.addAttribute("licenseAvailable", isExamReady(productId));
+      model.addAttribute("purchaseAllowed", certificateService.canPurchase(memberId(session), productId));
     }
     return "catalog/Product";
   }
@@ -110,19 +119,27 @@ public class CatalogController {
    * @return the string
    */
   @GetMapping("/viewItem")
-  public String viewItem(@RequestParam("itemId") String itemId, Model model) {
+  public String viewItem(@RequestParam("itemId") String itemId, HttpSession session, Model model) {
     Item item = catalogService.getItem(itemId);
     Product product = item.getProduct();
     model.addAttribute("item", item);
     model.addAttribute("product", product);
     model.addAttribute("licenseAvailable", isExamReady(product.getProductId()));
+    model.addAttribute("purchaseAllowed", certificateService.canPurchase(memberId(session), product.getProductId()));
     return "catalog/Item";
   }
 
   @GetMapping("/viewAllItems")
-  public String viewAllItems(Model model) {
+  public String viewAllItems(HttpSession session, Model model) {
     List<Item> itemList = catalogService.getAllItemList();
     model.addAttribute("itemList", itemList);
+    Map<String, Boolean> purchaseAvailability = new LinkedHashMap<>();
+    String userId = memberId(session);
+    for (Item item : itemList) {
+      String productId = item.getProduct().getProductId();
+      purchaseAvailability.computeIfAbsent(productId, id -> certificateService.canPurchase(userId, id));
+    }
+    model.addAttribute("purchaseAvailability", purchaseAvailability);
     return "catalog/AllItems";
   }
 
@@ -153,6 +170,14 @@ public class CatalogController {
   private boolean isExamReady(String productId) {
     String issue = examService.getPreparationIssue(productId);
     return issue != null && issue.isEmpty();
+  }
+
+  private String memberId(HttpSession session) {
+    Object value = session.getAttribute("accountBean");
+    if (value instanceof AccountController.AccountSession account && account.isAuthenticated()) {
+      return account.getAccount().getUsername();
+    }
+    return null;
   }
 
 }

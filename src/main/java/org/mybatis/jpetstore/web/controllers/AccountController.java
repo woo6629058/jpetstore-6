@@ -17,14 +17,18 @@ package org.mybatis.jpetstore.web.controllers;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Account;
+import org.mybatis.jpetstore.domain.Certificate;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.AccountService;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -60,6 +64,8 @@ public class AccountController {
   /** The catalog service. */
   @Autowired
   private CatalogService catalogService;
+  @Autowired
+  private CertificateService certificateService;
 
   /**
    * Signon form.
@@ -163,6 +169,15 @@ public class AccountController {
     AccountSession accountSession = (AccountSession) session.getAttribute("accountBean");
     if (accountSession != null) {
       model.addAttribute("account", accountSession.getAccount());
+      if (accountSession.isAuthenticated()) {
+        List<Certificate> certificates = certificateService.getByUser(accountSession.getAccount().getUsername());
+        Map<String, Product> certificateProducts = new LinkedHashMap<>();
+        for (Certificate certificate : certificates) {
+          certificateProducts.computeIfAbsent(certificate.getProductId(), catalogService::getProduct);
+        }
+        model.addAttribute("certificates", certificates);
+        model.addAttribute("certificateProducts", certificateProducts);
+      }
     }
     model.addAttribute("languages", LANGUAGE_LIST);
     model.addAttribute("categories", CATEGORY_LIST);

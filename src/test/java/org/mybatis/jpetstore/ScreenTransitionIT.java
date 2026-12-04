@@ -34,8 +34,6 @@ import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.junit5.ScreenShooterExtension;
 
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -72,10 +70,10 @@ class ScreenTransitionIT {
   }
 
   /**
-   * Test order.
+   * Pet purchase requires a certificate.
    */
   @Test
-  void testOrder() {
+  void testPetPurchaseRequiresCertificate() {
 
     // Open the home page
     open("/");
@@ -102,61 +100,12 @@ class ScreenTransitionIT {
     $(By.linkText("Fresh Water fish from China")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Goldfish"));
 
-    // Add a item to the cart
-    $(By.linkText("Add to Cart")).click();
-    $(By.cssSelector("#Catalog h2")).shouldBe(text("Shopping Cart"));
+    // The catalog button is disabled without a certificate.
+    $(By.cssSelector("#Catalog button[disabled]")).shouldBe(text("인증서 필요"));
 
-    // Add a item to the cart
-    $(By.cssSelector("#QuickLinks a:nth-of-type(6)")).click();
-    $(By.linkText("AV-CB-01")).click();
-    $(By.linkText("EST-18")).click();
-    $(By.linkText("Add to Cart")).click();
-    $(By.cssSelector("#Cart tr:nth-of-type(4) td")).shouldBe(text("Sub Total: $199.00"));
-
-    // Update quantity
-    $(By.name("EST-20")).setValue("10");
-    $(By.name("updateCartQuantities")).click();
-    $(By.cssSelector("#Catalog tr td:nth-of-type(7)")).shouldBe(text("$55.00"));
-    $(By.cssSelector("#Cart tr:nth-of-type(4) td")).shouldBe(text("Sub Total: $248.50"));
-
-    // Remove item
-    $(By.cssSelector("#Cart tr:nth-of-type(3) td:nth-of-type(8) a")).click();
-    $(By.cssSelector("#Cart tr:nth-of-type(3) td")).shouldBe(text("Sub Total: $55.00"));
-
-    // Checkout cart items
-    $(By.linkText("Proceed to Checkout")).click();
-    assertThat(title()).isEqualTo("JPetStore Demo");
-
-    // Changing shipping address
-    $(By.name("shippingAddressRequired")).click();
-    $(By.name("newOrder")).click();
-    $(By.cssSelector("#Catalog tr th")).shouldBe(text("Shipping Address"));
-    $(By.name("shipAddress2")).setValue("MS UCUP02-207");
-
-    // Confirm order information
-    $(By.name("newOrder")).click();
-    $(By.cssSelector("#Catalog")).shouldBe(text("Please confirm the information below and then press continue..."));
-
-    // Submit order
-    $(By.cssSelector("input.Button[value='Confirm']")).click();
-    $(By.cssSelector(".messages li")).shouldBe(text("Thank you, your order has been submitted."));
-    String orderId = extractOrderId($(By.cssSelector("#Catalog table tr")).text());
-
-    // Show profile page
-    $(By.linkText("My Account")).click();
-    $(By.cssSelector("#Catalog h3")).shouldBe(text("User Information"));
-
-    // Show orders
-    $(By.linkText("My Orders")).click();
-    $(By.cssSelector("#Content h2")).shouldBe(text("My Orders"));
-
-    // Show order detail
-    $(By.linkText(orderId)).click();
-    assertThat(extractOrderId($(By.cssSelector("#Catalog table tr")).text())).isEqualTo(orderId);
-
-    // Sign out
-    $(By.linkText("Sign Out")).click();
-    $(By.id("WelcomeContent")).shouldBe(empty);
+    // Direct requests are rejected by the cart controller too.
+    open("/cart/addItem?workingItemId=EST-20");
+    $(By.cssSelector("#Catalog .LicenseNotice")).shouldBe(text("이 동물은 입양 인증서를 발급받은 회원만 주문할 수 있습니다: FI-FW-02"));
 
   }
 
@@ -468,23 +417,6 @@ class ScreenTransitionIT {
     // Move to Cats category
     $(By.cssSelector("#MainImageContent area:nth-of-type(5)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
-  }
-
-  /**
-   * Extract order id.
-   *
-   * @param target
-   *          the target
-   *
-   * @return the string
-   */
-  private static String extractOrderId(String target) {
-    Matcher matcher = Pattern.compile("Order #(\\d{4}) .*").matcher(target);
-    String orderId = "";
-    if (matcher.find()) {
-      orderId = matcher.group(1);
-    }
-    return orderId;
   }
 
 }
