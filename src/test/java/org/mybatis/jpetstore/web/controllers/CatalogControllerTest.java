@@ -29,7 +29,9 @@ import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -45,6 +47,9 @@ class CatalogControllerTest {
 
   @Mock
   private ExamService examService;
+
+  @Mock
+  private CertificateService certificateService;
 
   /** The catalog controller. */
   @InjectMocks
@@ -109,7 +114,7 @@ class CatalogControllerTest {
   void viewProductWithNullIdDoesNotPopulateModel() {
     Model model = new ExtendedModelMap();
 
-    String view = catalogController.viewProduct(null, model);
+    String view = catalogController.viewProduct(null, new MockHttpSession(), model);
 
     assertThat(view).isEqualTo("catalog/Product");
     assertThat(model.asMap()).doesNotContainKey("itemList");
@@ -128,7 +133,7 @@ class CatalogControllerTest {
     when(catalogService.getProduct("FI-SW-01")).thenReturn(product);
     when(catalogService.getItemListByProduct("FI-SW-01")).thenReturn(items);
 
-    String view = catalogController.viewProduct("FI-SW-01", model);
+    String view = catalogController.viewProduct("FI-SW-01", new MockHttpSession(), model);
 
     assertThat(view).isEqualTo("catalog/Product");
     assertThat(model.asMap().get("product")).isSameAs(product);
@@ -148,7 +153,7 @@ class CatalogControllerTest {
     item.setProduct(product);
     when(catalogService.getItem("EST-1")).thenReturn(item);
 
-    String view = catalogController.viewItem("EST-1", model);
+    String view = catalogController.viewItem("EST-1", new MockHttpSession(), model);
 
     assertThat(view).isEqualTo("catalog/Item");
     assertThat(model.asMap().get("item")).isSameAs(item);

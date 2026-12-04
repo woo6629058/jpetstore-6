@@ -33,6 +33,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mybatis.jpetstore.domain.Account;
 import org.mybatis.jpetstore.service.AccountService;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -48,6 +49,9 @@ class AccountControllerTest {
   /** The catalog service. */
   @Mock
   private CatalogService catalogService;
+
+  @Mock
+  private CertificateService certificateService;
 
   /** The account controller. */
   @InjectMocks
@@ -184,6 +188,7 @@ class AccountControllerTest {
     account.setUsername("j2ee");
     AccountController.AccountSession accountSession = new AccountController.AccountSession(account, List.of(), true);
     when(session.getAttribute("accountBean")).thenReturn(accountSession);
+    when(certificateService.getByUser("j2ee")).thenReturn(List.of());
 
     String view = accountController.editAccountForm(session, model);
 

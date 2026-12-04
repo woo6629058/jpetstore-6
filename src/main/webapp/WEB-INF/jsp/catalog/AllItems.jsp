@@ -35,7 +35,7 @@
                 <td>${item.product.productId}</td>
                 <td>${item.attribute1} ${item.attribute2} ${item.attribute3} ${item.attribute4} ${item.attribute5} ${item.product.name}</td>
                 <td><fmt:formatNumber value="${item.listPrice}" pattern="$#,##0.00" /></td>
-                <td><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a></td>
+                <td><c:choose><c:when test="${purchaseAvailability[item.product.productId]}"><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">구매하기</a></c:when><c:otherwise><button class="Button" type="button" disabled="disabled" title="이 동물의 인증서를 발급받은 뒤 구매할 수 있습니다.">인증서 필요</button></c:otherwise></c:choose></td>
             </tr>
         </c:forEach>
         <tr>

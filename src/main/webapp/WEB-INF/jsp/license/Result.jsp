@@ -37,8 +37,9 @@
             <div class="LicensePanel LicenseResult">
                 <h3 class="SectionTitle"><c:out value="${exam.result.label}" /></h3>
                 <p class="LicenseScore">${exam.totalScore} / 100점</p><p>합격 기준 ${exam.passScore}점</p>
-                <c:choose><c:when test="${exam.result == 'PASS'}"><p>합격 기준을 충족했습니다. 아래에서 분야별 결과와 해설을 확인해 주세요.</p></c:when><c:otherwise><p>아쉬웠던 분야를 다시 학습하고 재응시 가능 일시 이후 도전해 주세요.</p></c:otherwise></c:choose>
+                <c:choose><c:when test="${exam.result == 'PASS'}"><p>합격 기준을 충족했습니다. 아래에서 분야별 결과와 해설을 확인해 주세요.</p><c:if test="${not empty certificate}"><p><a class="Button" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a> <a href="${pageContext.request.contextPath}/account/edit">인증서 목록</a></p></c:if></c:when><c:otherwise><p>아쉬웠던 분야를 다시 학습하고 재응시 가능 일시 이후 도전해 주세요.</p></c:otherwise></c:choose>
             </div>
+            <p><button class="Button" type="button" onclick="window.print()">시험 결과 인쇄 / PDF 저장</button></p>
             <c:if test="${exam.result == 'FAIL'}"><p>재응시 가능 일시: <fmt:formatDate value="${exam.retryAvailableAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></p></c:if>
             <h3 class="SectionTitle">분야별 결과</h3>
             <div class="LicenseTableScroll"><table>
