@@ -38,6 +38,7 @@ public class QuestionGenerationRequest {
   private Difficulty difficulty;
   private int points;
   private int count;
+  private List<String> existingQuestions;
 
   public Product getProduct() {
     return product;
@@ -101,6 +102,15 @@ public class QuestionGenerationRequest {
 
   public void setCount(int count) {
     this.count = count;
+  }
+
+  /** Questions already in the bank for the same knowledge, so the AI does not ask the same thing again. */
+  public List<String> getExistingQuestions() {
+    return existingQuestions;
+  }
+
+  public void setExistingQuestions(List<String> existingQuestions) {
+    this.existingQuestions = existingQuestions;
   }
 
 }

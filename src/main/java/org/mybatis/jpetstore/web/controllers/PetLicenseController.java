@@ -121,7 +121,8 @@ public class PetLicenseController {
   public String complete(@RequestParam String productId, @RequestParam String licenseToken, HttpSession session) {
     checkToken(session, licenseToken);
     studyService.completeStudy(member(session), productId);
-    return "redirect:/license/study?productId=" + productId;
+    // come back to the exam section so the member can start the exam right away
+    return "redirect:/license/study?productId=" + productId + "#exam-guide";
   }
 
   @PostMapping("/exam/reset-goldfish")
