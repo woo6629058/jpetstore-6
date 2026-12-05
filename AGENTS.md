@@ -23,7 +23,7 @@
 - JUnit 5, Mockito, AssertJ, Selenide (ScreenTransitionIT)
 - Claude API `claude-haiku-5-5` (AI 초안 생성, 서술형 채점)
 
-배포: `develop`에 반영되면 `.github/workflows/deploy.yaml`이 EC2 서버(AWS, 서울)를 최신 `develop`으로 다시 빌드·재시작합니다. 서버 접속 정보는 저장소 Secrets(`EC2_HOST`, `EC2_SSH_KEY`)로만 관리합니다.
+배포: `master`에 반영되면 `.github/workflows/deploy.yaml`이 EC2 서버(AWS, 서울)를 최신 `master`로 다시 빌드·재시작합니다. 서버 접속 정보는 저장소 Secrets(`EC2_HOST`, `EC2_SSH_KEY`)로만 관리합니다.
 
 ## 3. Java, Spring, MyBatis 규칙
 
