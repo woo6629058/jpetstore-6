@@ -37,6 +37,7 @@ import org.mybatis.jpetstore.domain.ExamStatus;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
 import org.mybatis.jpetstore.service.GradingService;
 import org.mybatis.jpetstore.service.StudyService;
@@ -56,6 +57,8 @@ class PetLicenseControllerTest {
   private GradingService gradingService;
   @Mock
   private CatalogService catalogService;
+  @Mock
+  private CertificateService certificateService;
   @InjectMocks
   private PetLicenseController controller;
   private MockHttpSession session;
@@ -137,33 +140,6 @@ class PetLicenseControllerTest {
     assertThat(model.get("studyReady")).isEqualTo(true);
     assertThat(model.get("preparationIssue")).isEqualTo("책임구매 분야의 발행 문제가 부족합니다.");
     verify(examService, never()).start(anyString(), anyString());
-  }
-
-  @Test
-  void resetsGoldfishForSessionMemberAfterConfirmation() {
-    signIn();
-    String token = controller.token(session);
-    assertThat(controller.resetGoldfish(token, true, session)).isEqualTo("redirect:/license/study?productId=FI-FW-02");
-    verify(examService).resetGoldfishResults("j2ee");
-  }
-
-  @Test
-  void rejectsResetWithoutConfirmation() {
-    signIn();
-    String token = controller.token(session);
-    assertThatThrownBy(() -> controller.resetGoldfish(token, false, session)).isInstanceOf(IllegalStateException.class);
-    verify(examService, never()).resetGoldfishResults(anyString());
-  }
-
-  @Test
-  void rejectsResetWithForgedTokenOrGuestSession() {
-    assertThatThrownBy(() -> controller.resetGoldfish("forged", true, session))
-        .isInstanceOf(ResponseStatusException.class);
-    signIn();
-    controller.token(session);
-    assertThatThrownBy(() -> controller.resetGoldfish("forged", true, session))
-        .isInstanceOf(ResponseStatusException.class);
-    verify(examService, never()).resetGoldfishResults(anyString());
   }
 
   @Test

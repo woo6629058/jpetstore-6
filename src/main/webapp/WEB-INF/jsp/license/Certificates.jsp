@@ -17,12 +17,59 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">쇼핑몰로 돌아가기</a></div><div class="ClearFloat"></div>
-<div id="Catalog" class="License"><h2>입양 준비 인증서</h2>
-  <c:choose><c:when test="${empty certificates}"><p>발급된 인증서가 없습니다. 동물 학습과 시험을 완료해 주세요.</p></c:when><c:otherwise>
-    <div class="LicenseTableScroll"><table><tr><th>인증 번호</th><th>동물 상품</th><th>점수</th><th>발급 일시</th><th>문서</th></tr>
-      <c:forEach var="certificate" items="${certificates}"><tr><td><c:out value="${certificate.certNo}" /></td><td><c:out value="${certificateProducts[certificate.productId].name}" /> (<c:out value="${certificate.productId}" />)</td><td>${certificate.score}점</td><td><fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></td><td><a class="Button" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a> · <a href="${pageContext.request.contextPath}/license/certificate?certNo=${certificate.certNo}">진위 확인</a></td></tr></c:forEach>
-    </table></div>
-  </c:otherwise></c:choose>
-  <h3 class="SectionTitle">인증서 진위 조회</h3><form method="get" action="${pageContext.request.contextPath}/license/certificate"><label>인증 번호 <input name="certNo" maxlength="16" required="required" /></label> <input class="Button" type="submit" value="조회" /></form>
-</div><div class="PageEnd"></div><%@ include file="../common/IncludeBottom.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+
+<div id="Catalog" class="License">
+        <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span>My Licenses</nav>
+    <header class="LicenseHeading"><h2>My Licenses</h2><p class="LicenseLead">발급받은 인증서와 시험 결과를 한곳에서 확인할 수 있어요.</p></header>
+    <h3 class="SectionTitle">입양 준비 인증서</h3>
+    <c:choose>
+        <c:when test="${empty certificates}"><p class="LicenseEmpty">발급된 인증서가 없습니다. 동물 사전학습과 시험을 마치면 여기에 추가돼요.</p></c:when>
+        <c:otherwise>
+            <div class="LicenseTableScroll"><table class="LicenseCertTable">
+                <tr><th scope="col">동물</th><th scope="col">점수</th><th scope="col">합격일</th><th scope="col">인증 번호</th><th scope="col"></th></tr>
+                <c:forEach var="certificate" items="${certificates}"><tr>
+                    <td><c:out value="${certificateProducts[certificate.productId].name}" /> <span class="LicenseSource"><c:out value="${certificate.productId}" /></span></td>
+                    <td>${certificate.score}점</td>
+                    <td><fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul" /></td>
+                    <td><c:out value="${certificate.certNo}" /></td>
+                    <td class="LicenseCertActions"><a class="Button" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a></td>
+                </tr></c:forEach>
+            </table></div>
+        </c:otherwise>
+    </c:choose>
+    <h3 class="SectionTitle">응시 이력</h3>
+    <c:choose>
+        <c:when test="${empty exams}"><p class="LicenseEmpty">아직 응시한 시험이 없습니다.</p></c:when>
+        <c:otherwise>
+            <div class="LicenseTableScroll"><table class="LicenseCertTable">
+                <caption>전체 ${exams.size()}회 응시</caption>
+                <tr><th scope="col">동물</th><th scope="col">점수</th><th scope="col">응시일</th><th scope="col">결과</th><th scope="col"></th></tr>
+                <c:forEach var="exam" items="${exams}"><tr>
+                    <td><c:out value="${certificateProducts[exam.productId].name}" /> <span class="LicenseSource"><c:out value="${exam.productId}" /></span></td>
+                    <td><c:choose><c:when test="${exam.status == 'DONE'}">${exam.totalScore}점</c:when><c:otherwise>-</c:otherwise></c:choose></td>
+                    <td><fmt:formatDate value="${exam.startedAt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul" /></td>
+                    <td><c:choose>
+                        <c:when test="${exam.status == 'DONE'}"><span class="LicenseResultBadge ${exam.result == 'PASS' ? 'Pass' : 'Fail'}"><c:out value="${exam.result.label}" /></span></c:when>
+                        <c:otherwise><c:out value="${exam.status.label}" /></c:otherwise>
+                    </c:choose></td>
+                    <td class="LicenseCertActions"><c:choose>
+                        <c:when test="${exam.status == 'READY'}"><a class="Button Secondary" href="${pageContext.request.contextPath}/license/exam?examId=${exam.examId}">이어서 응시</a></c:when>
+                        <c:otherwise><a class="Button Secondary" href="${pageContext.request.contextPath}/license/result?examId=${exam.examId}">결과 보기</a></c:otherwise>
+                    </c:choose></td>
+                </tr></c:forEach>
+            </table></div>
+        </c:otherwise>
+    </c:choose>
+
+    <section class="LicenseVerify" aria-labelledby="verify-title">
+        <h3 class="SectionTitle" id="verify-title">인증서 진위 조회</h3>
+        <form method="get" action="${pageContext.request.contextPath}/license/certificate">
+            <label for="certNo">인증 번호</label>
+            <input id="certNo" name="certNo" maxlength="16" required="required" placeholder="16자리 인증 번호" />
+            <input class="Button" type="submit" value="조회" />
+        </form>
+    </section>
+</div>
+<div class="PageEnd"></div>
+<%@ include file="../common/IncludeBottom.jsp"%>

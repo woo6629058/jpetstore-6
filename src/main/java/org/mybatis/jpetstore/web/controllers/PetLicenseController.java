@@ -123,7 +123,11 @@ public class PetLicenseController {
     model.addAttribute("studyLog", studyService.getStudyLog(userId, productId));
     model.addAttribute("blockReason", examService.getBlockReason(userId, productId));
     model.addAttribute("activeExam", examService.getActiveExam(userId, productId));
-    model.addAttribute("history", examService.getHistory(userId, productId));
+    List<Exam> history = examService.getHistory(userId, productId);
+    model.addAttribute("history", history);
+    model.addAttribute("certificate",
+        history.stream().filter(exam -> exam.getStatus() == ExamStatus.DONE && exam.getResult() == ExamResult.PASS)
+            .findFirst().map(exam -> certificateService.issueForPassedExam(userId, exam.getExamId())).orElse(null));
     return "license/Study";
   }
 
@@ -133,17 +137,6 @@ public class PetLicenseController {
     studyService.completeStudy(member(session), productId);
     // come back to the exam section so the member can start the exam right away
     return "redirect:/license/study?productId=" + productId + "#exam-guide";
-  }
-
-  @PostMapping("/exam/reset-goldfish")
-  public String resetGoldfish(@RequestParam String licenseToken,
-      @RequestParam(defaultValue = "false") boolean confirmed, HttpSession session) {
-    checkToken(session, licenseToken);
-    if (!confirmed) {
-      throw new IllegalStateException("시험 결과 삭제에 동의한 뒤 초기화해 주세요.");
-    }
-    examService.resetGoldfishResults(member(session));
-    return "redirect:/license/study?productId=FI-FW-02";
   }
 
   @PostMapping("/exam/start")
@@ -161,7 +154,9 @@ public class PetLicenseController {
       return "redirect:/license/result?examId=" + examId;
     }
     model.addAttribute("exam", exam);
-    model.addAttribute("product", catalogService.getProduct(exam.getProductId()));
+    Product product = catalogService.getProduct(exam.getProductId());
+    model.addAttribute("product", product);
+    model.addAttribute("studyImage", studyImage(product));
     model.addAttribute("questions", examService.getQuestions(userId, examId));
     return "license/Exam";
   }
@@ -191,7 +186,9 @@ public class PetLicenseController {
       return "redirect:/license/exam?examId=" + examId;
     }
     model.addAttribute("exam", exam);
-    model.addAttribute("product", catalogService.getProduct(exam.getProductId()));
+    Product product = catalogService.getProduct(exam.getProductId());
+    model.addAttribute("product", product);
+    model.addAttribute("studyImage", studyImage(product));
     if (exam.getStatus() == ExamStatus.DONE && exam.getResult() == ExamResult.PASS) {
       model.addAttribute("certificate", certificateService.issueForPassedExam(userId, examId));
     }
@@ -220,12 +217,18 @@ public class PetLicenseController {
 
   @GetMapping("/certificates")
   public String certificates(HttpSession session, Model model) {
-    List<Certificate> certificates = certificateService.getByUser(member(session));
+    String userId = member(session);
+    List<Certificate> certificates = certificateService.getByUser(userId);
+    List<Exam> exams = examService.getAllHistory(userId);
     Map<String, Product> products = new LinkedHashMap<>();
     for (Certificate certificate : certificates) {
       products.computeIfAbsent(certificate.getProductId(), catalogService::getProduct);
     }
+    for (Exam exam : exams) {
+      products.computeIfAbsent(exam.getProductId(), catalogService::getProduct);
+    }
     model.addAttribute("certificates", certificates);
+    model.addAttribute("exams", exams);
     model.addAttribute("certificateProducts", products);
     return "license/Certificates";
   }
@@ -236,7 +239,8 @@ public class PetLicenseController {
     if (certificate == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
-    return certificateView(certificate, model);
+    certificateView(certificate, model);
+    return "license/Certificate";
   }
 
   @GetMapping("/certificate/print")
@@ -283,6 +287,9 @@ public class PetLicenseController {
   }
 
   private String studyImage(Product product) {
+    if (product == null) {
+      return "fish_icon.gif";
+    }
     if ("FI-FW-02".equals(product.getProductId())) {
       return "fish2.gif";
     }

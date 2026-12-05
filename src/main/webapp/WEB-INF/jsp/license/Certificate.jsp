@@ -17,7 +17,22 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<div id="BackLink"><a href="${pageContext.request.contextPath}/license/certificates">인증서 목록</a></div><div class="ClearFloat"></div>
-<div id="Catalog" class="License"><h2>인증서 진위 조회 결과</h2><div class="LicensePanel">
-  <h3 class="SectionTitle">유효한 입양 준비 인증서입니다</h3><p>인증 번호: <strong><c:out value="${certificate.certNo}" /></strong></p><p>인증 대상 동물: <c:out value="${product.name}" /> (<c:out value="${certificate.productId}" />)</p><p>인증자(아이디): <c:out value="${certificate.userId}" /></p><p>합격 점수: ${certificate.score}점</p><p>인증 날짜: <fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></p><p>인증 기관: jpetstore</p>
-</div></div><div class="PageEnd"></div><%@ include file="../common/IncludeBottom.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+
+<div id="Catalog" class="License">
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/license/certificates">My Licenses</a><span>/</span>진위 조회</nav>
+    <header class="LicenseHeading"><h2>인증서 진위 조회</h2></header>
+    <div class="LicenseVerifyResult">
+        <span class="LicenseResultBadge Pass">유효한 인증서</span>
+        <p>JPetStore에서 발급한 입양 준비 인증서입니다.</p>
+    </div>
+    <div class="LicenseTableScroll"><table class="LicenseVerifyTable">
+        <tr><td>인증 번호</td><td><c:out value="${certificate.certNo}" /></td></tr>
+        <tr><td>인증 동물</td><td><c:out value="${product.name}" /> (<c:out value="${certificate.productId}" />)</td></tr>
+        <tr><td>인증자</td><td><c:out value="${certificate.userId}" /></td></tr>
+        <tr><td>시험 점수</td><td>${certificate.score}점 (합격 기준 ${exam.passScore}점)</td></tr>
+        <tr><td>합격일</td><td><fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy-MM-dd" timeZone="Asia/Seoul" /></td></tr>
+    </table></div>
+</div>
+<div class="PageEnd"></div>
+<%@ include file="../common/IncludeBottom.jsp"%>
