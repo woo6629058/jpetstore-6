@@ -34,7 +34,4 @@ public interface AnswerMapper {
   /** Updates the answer and grading result. */
   int updateAnswer(Answer answer);
 
-  /** Removes records of an owned, locked exam during an explicit Goldfish reset. */
-  int deleteAnswersByExam(long examId);
-
 }

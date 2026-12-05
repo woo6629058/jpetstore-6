@@ -56,8 +56,4 @@
     GROUP BY q.question_id
   </select>
 
-  <delete id="deleteExamQuestionsByExam">
-    DELETE FROM pet_exam_question WHERE exam_id = #{examId}
-  </delete>
-
 </mapper>

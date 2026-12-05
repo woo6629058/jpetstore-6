@@ -17,18 +17,18 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
 
 <div id="Catalog" class="License LicenseStudy">
-    <nav class="LicenseBreadcrumb" aria-label="현재 위치"><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><c:out value="${product.name}" /></nav>
     <div class="LicenseStudyIntro">
     <figure class="LicensePetPortrait">
         <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
     </figure>
     <header class="LicenseHeading">
         <h2><c:out value="${product.name}" /> 사전학습</h2>
-        <p class="LicenseLead">학습을 마치고 시험에 합격하면 입양할 수 있어요</p>
-        <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
+        <p class="LicenseLead">학습을 마치고 시험에 합격하면 입양할 수 있어요.</p>
+        <p class="LicenseMeta"><c:out value="${policy.riskLevel.label}" /> <span>·</span> 합격 기준 ${policy.passScore}점 <span>·</span> <c:choose><c:when test="${not empty certificate}">인증 완료</c:when><c:when test="${not studyReady}">자료 준비 중</c:when><c:when test="${not empty studyLog}">학습 완료</c:when><c:otherwise>학습 전</c:otherwise></c:choose></p>
     </header>
     </div>
     <c:if test="${not empty preparationIssue}"><div class="LicenseNotice" role="status"><strong>아직 준비 중이에요</strong><p class="LicenseText"><c:out value="${preparationIssue}" /></p></div></c:if>
@@ -68,7 +68,15 @@
         <div class="LicenseActions FormActions">
             <c:choose>
                 <c:when test="${not empty activeExam}"><p><a class="Button" href="${pageContext.request.contextPath}/license/exam?examId=${activeExam.examId}"><c:choose><c:when test="${activeExam.status == 'READY'}">진행 중인 시험 이어가기</c:when><c:otherwise>제출한 시험 결과 확인</c:otherwise></c:choose></a></p></c:when>
-                <c:when test="${not empty blockReason}"><p class="LicenseNotice"><c:out value="${blockReason}" /></p></c:when>
+                <c:when test="${not empty certificate}"><div class="LicenseNotice LicenseDone">
+                    <strong>합격했어요</strong>
+                    <p>인증서가 발급되어 이제 <c:out value="${product.name}" />을(를) 구매할 수 있어요.</p>
+                    <div class="LicenseResultActions">
+                        <a class="Button" href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">구매하러 가기</a>
+                        <a class="Button Secondary" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a>
+                    </div>
+                </div></c:when>
+                <c:when test="${not empty blockReason}"><div class="LicenseNotice"><strong>지금은 응시할 수 없어요</strong><p><c:out value="${blockReason}" /></p></div></c:when>
                 <c:when test="${not studyReady}"><p>학습 자료가 모두 준비되면 학습 완료와 시험 응시가 열립니다.</p></c:when>
                 <c:when test="${empty studyLog}">
                     <form method="post" action="${pageContext.request.contextPath}/license/study/complete">
@@ -90,26 +98,15 @@
             </c:choose>
         </div>
     </section>
-    <p class="LicenseReturn"><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">상품으로 돌아가기</a></p>
+    <c:if test="${empty certificate}"><p class="LicenseReturn"><a href="${pageContext.request.contextPath}/catalog/viewProduct?productId=${product.productId}">상품으로 돌아가기</a></p></c:if>
     <h3 class="SectionTitle">응시 이력</h3>
     <c:choose><c:when test="${empty history}"><p class="LicenseEmpty">아직 응시한 시험이 없습니다.</p></c:when><c:otherwise>
         <div class="LicenseTableScroll"><table>
             <caption>전체 ${history.size()}회 응시</caption>
-            <tr><th scope="col">응시 일시</th><th scope="col">상태</th><th scope="col">점수</th><th scope="col">상세</th></tr>
-            <c:forEach var="previous" items="${history}"><tr><td><fmt:formatDate value="${previous.startedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></td><td><c:out value="${previous.status.label}" /></td><td><c:choose><c:when test="${previous.status == 'DONE'}">${previous.totalScore} / 100점</c:when><c:otherwise>미확정</c:otherwise></c:choose></td><td><a href="${pageContext.request.contextPath}/license/result?examId=${previous.examId}">시험 보기</a></td></tr></c:forEach>
+            <tr><th scope="col">응시 일시</th><th scope="col">상태</th><th scope="col">점수</th><th scope="col"></th></tr>
+            <c:forEach var="previous" items="${history}"><tr><td><fmt:formatDate value="${previous.startedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></td><td><c:out value="${previous.status.label}" /></td><td><c:choose><c:when test="${previous.status == 'DONE'}">${previous.totalScore} / 100점</c:when><c:otherwise>미확정</c:otherwise></c:choose></td><td class="LicenseCertActions"><c:choose><c:when test="${previous.status == 'READY'}"><a class="Button Secondary" href="${pageContext.request.contextPath}/license/exam?examId=${previous.examId}">이어서 응시</a></c:when><c:otherwise><a class="Button Secondary" href="${pageContext.request.contextPath}/license/result?examId=${previous.examId}">결과 보기</a></c:otherwise></c:choose></td></tr></c:forEach>
         </table></div>
     </c:otherwise></c:choose>
-    <c:if test="${product.productId == 'FI-FW-02' and not empty history}">
-        <section class="LicenseReset" aria-labelledby="goldfish-reset-title">
-            <h3 class="SectionTitle" id="goldfish-reset-title">금붕어 시험 결과 초기화</h3>
-            <p>진행 중인 시험을 포함한 본인의 금붕어 점수·답안·응시 이력을 삭제하고 다시 응시합니다. 삭제한 기록은 복구할 수 없으며 학습 완료 기록은 유지됩니다.</p>
-            <form method="post" action="${pageContext.request.contextPath}/license/exam/reset-goldfish">
-                <input type="hidden" name="licenseToken" value="${licenseToken}" />
-                <label><input type="checkbox" name="confirmed" value="true" required="required" /> 진행 중인 시험을 포함한 금붕어 시험 기록 삭제에 동의합니다.</label>
-                <div class="FormActions"><button type="submit">시험 결과 초기화</button></div>
-            </form>
-        </section>
-    </c:if>
 </div>
 <script src="${pageContext.request.contextPath}/js/license-study.js?v=20261201-5" defer="defer"></script>
 <div class="PageEnd"></div>

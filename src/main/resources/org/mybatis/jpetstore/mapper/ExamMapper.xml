@@ -72,8 +72,4 @@
     WHERE exam_id = #{examId}
   </update>
 
-  <delete id="deleteExam">
-    DELETE FROM pet_exam WHERE exam_id = #{examId}
-  </delete>
-
 </mapper>
