@@ -28,10 +28,23 @@
      http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
      http://mybatis.org/schema/mybatis-spring http://mybatis.org/schema/mybatis-spring.xsd">
 
-    <jdbc:embedded-database id="dataSource">
-        <jdbc:script location="classpath:database/jpetstore-hsqldb-schema.sql"/>
-        <jdbc:script location="classpath:database/jpetstore-hsqldb-dataload.sql"/>
-    </jdbc:embedded-database>
+    <!-- read DB_URL, DB_USERNAME, DB_PASSWORD from environment variables (defaults match docker-compose.yaml) -->
+    <context:property-placeholder />
+
+    <!-- MySQL data source -->
+    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
+        <property name="jdbcUrl" value="${DB_URL:jdbc:mysql://localhost:3306/jpetstore?createDatabaseIfNotExist=true&amp;useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=Asia/Seoul&amp;useSSL=false&amp;allowPublicKeyRetrieval=true}" />
+        <property name="username" value="${DB_USERNAME:jpetstore}" />
+        <property name="password" value="${DB_PASSWORD:jpetstore}" />
+    </bean>
+
+    <!-- create tables and load initial data on startup (existing tables and rows are skipped). set DB_INIT=false to turn off -->
+    <jdbc:initialize-database data-source="dataSource" enabled="${DB_INIT:true}">
+        <jdbc:script location="classpath:database/mysql/01-schema.sql" encoding="UTF-8" />
+        <jdbc:script location="classpath:database/mysql/02-dataload.sql" encoding="UTF-8" />
+        <jdbc:script location="classpath:database/mysql/03-pet-dataload.sql" encoding="UTF-8" />
+    </jdbc:initialize-database>
 
     <!-- transaction manager, use DataSourceTransactionManager" for JDBC local tx -->
     <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
@@ -48,6 +61,7 @@
     <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
         <property name="dataSource" ref="dataSource" />
         <property name="typeAliasesPackage" value="org.mybatis.jpetstore.domain" />
+        <property name="typeHandlersPackage" value="org.mybatis.jpetstore.mapper.typehandler" />
     </bean>
 
     <!-- scan for mappers and let them be autowired -->

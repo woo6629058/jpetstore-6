@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.QuestionMapper">
+
+  <sql id="columns">
+    question_id AS questionId, productid AS productId, knowledge_id AS knowledgeId, area, type, difficulty, points,
+    question, options, answer, key_concepts AS keyConcepts, explanation, status, source_type AS sourceType,
+    created_at AS createdAt, reviewed_by AS reviewedBy, reviewed_at AS reviewedAt, published_at AS publishedAt,
+    reject_reason AS rejectReason
+  </sql>
+
+  <select id="getQuestion" resultType="Question">
+    SELECT <include refid="columns" />
+    FROM pet_question
+    WHERE question_id = #{questionId}
+  </select>
+
+  <select id="getQuestionList" resultType="Question">
+    SELECT <include refid="columns" />
+    FROM pet_question
+    <where>
+      <if test="productId != null and productId != ''">
+        productid = #{productId}
+      </if>
+      <if test="area != null">
+        AND area = #{area}
+      </if>
+      <if test="type != null">
+        AND type = #{type}
+      </if>
+      <if test="status != null">
+        AND status = #{status}
+      </if>
+    </where>
+    ORDER BY question_id DESC
+  </select>
+
+  <select id="getPublishedSummaryList" resultType="QuestionSummary">
+    SELECT p.productid AS productId, p.name AS productName, q.area, COUNT(q.question_id) AS questionCount,
+      COALESCE(SUM(q.points), 0) AS totalPoints
+    FROM product p
+    LEFT JOIN pet_question q ON q.productid = p.productid AND q.status = 'PUBLISHED'
+    GROUP BY p.productid, p.name, q.area
+    ORDER BY p.productid, q.area
+  </select>
+
+  <select id="getPublishedQuestionListByProduct" resultType="Question">
+    SELECT <include refid="columns" />
+    FROM pet_question
+    WHERE productid = #{productId} AND status = 'PUBLISHED'
+    ORDER BY question_id
+  </select>
+
+  <insert id="insertQuestion" parameterType="Question" useGeneratedKeys="true" keyProperty="questionId" keyColumn="question_id">
+    INSERT INTO pet_question (productid, knowledge_id, area, type, difficulty, points, question, options, answer,
+      key_concepts, explanation, status, source_type, created_at)
+    VALUES (#{productId}, #{knowledgeId}, #{area}, #{type}, #{difficulty}, #{points}, #{question}, #{options},
+      #{answer}, #{keyConcepts}, #{explanation}, #{status}, #{sourceType}, #{createdAt})
+  </insert>
+
+  <update id="updateQuestion" parameterType="Question">
+    UPDATE pet_question SET
+      knowledge_id = #{knowledgeId},
+      area = #{area},
+      type = #{type},
+      difficulty = #{difficulty},
+      points = #{points},
+      question = #{question},
+      options = #{options},
+      answer = #{answer},
+      key_concepts = #{keyConcepts},
+      explanation = #{explanation}
+    WHERE question_id = #{questionId} AND status = 'DRAFT'
+  </update>
+
+  <update id="updateQuestionStatus" parameterType="Question">
+    UPDATE pet_question SET
+      status = #{status},
+      reviewed_by = #{reviewedBy},
+      reviewed_at = #{reviewedAt},
+      published_at = #{publishedAt},
+      reject_reason = #{rejectReason}
+    WHERE question_id = #{questionId}
+  </update>
+
+</mapper>

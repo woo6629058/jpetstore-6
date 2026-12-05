@@ -43,6 +43,7 @@ public class OrderService {
   private final SequenceMapper sequenceMapper;
   /** The line item mapper. */
   private final LineItemMapper lineItemMapper;
+  private final CertificateService certificateService;
 
   /**
    * Instantiates a new order service.
@@ -57,11 +58,12 @@ public class OrderService {
    *          the line item mapper
    */
   public OrderService(ItemMapper itemMapper, OrderMapper orderMapper, SequenceMapper sequenceMapper,
-      LineItemMapper lineItemMapper) {
+      LineItemMapper lineItemMapper, CertificateService certificateService) {
     this.itemMapper = itemMapper;
     this.orderMapper = orderMapper;
     this.sequenceMapper = sequenceMapper;
     this.lineItemMapper = lineItemMapper;
+    this.certificateService = certificateService;
   }
 
   /**
@@ -72,6 +74,12 @@ public class OrderService {
    */
   @Transactional
   public void insertOrder(Order order) {
+    order.getLineItems().forEach(lineItem -> {
+      Item item = itemMapper.getItem(lineItem.getItemId());
+      if (item != null && item.getProduct() != null) {
+        certificateService.requirePurchaseEligibility(order.getUsername(), item.getProduct().getProductId());
+      }
+    });
     order.setOrderId(getNextId("ordernum"));
     order.getLineItems().forEach(lineItem -> {
       String itemId = lineItem.getItemId();

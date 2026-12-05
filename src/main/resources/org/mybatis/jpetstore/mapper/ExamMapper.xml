@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.ExamMapper">
+
+  <sql id="columns">
+    exam_id AS examId, userid AS userId, productid AS productId, status, total_score AS totalScore,
+    pass_score AS passScore, result, started_at AS startedAt, submitted_at AS submittedAt,
+    retry_available_at AS retryAvailableAt
+  </sql>
+
+  <select id="getExam" resultType="Exam">
+    SELECT <include refid="columns" />
+    FROM pet_exam
+    WHERE exam_id = #{examId}
+  </select>
+
+  <select id="lockUser" resultType="string">
+    SELECT userid FROM ACCOUNT WHERE userid = #{userId} FOR UPDATE
+  </select>
+
+  <select id="getExamForUpdate" resultType="Exam" flushCache="true" useCache="false">
+    SELECT <include refid="columns" /> FROM pet_exam WHERE exam_id = #{examId} FOR UPDATE
+  </select>
+
+  <select id="getExamListByUser" resultType="Exam">
+    SELECT <include refid="columns" />
+    FROM pet_exam
+    WHERE userid = #{userId}
+    ORDER BY started_at DESC, exam_id DESC
+  </select>
+
+  <select id="getExamListByUserAndProduct" resultType="Exam">
+    SELECT <include refid="columns" />
+    FROM pet_exam
+    WHERE userid = #{userId} AND productid = #{productId}
+    ORDER BY started_at DESC, exam_id DESC
+  </select>
+
+  <insert id="insertExam" parameterType="Exam" useGeneratedKeys="true" keyProperty="examId" keyColumn="exam_id">
+    INSERT INTO pet_exam (userid, productid, status, total_score, pass_score, result, started_at, submitted_at,
+      retry_available_at)
+    VALUES (#{userId}, #{productId}, #{status}, #{totalScore}, #{passScore}, #{result}, #{startedAt}, #{submittedAt},
+      #{retryAvailableAt})
+  </insert>
+
+  <update id="updateExam" parameterType="Exam">
+    UPDATE pet_exam SET
+      status = #{status},
+      total_score = #{totalScore},
+      result = #{result},
+      submitted_at = #{submittedAt},
+      retry_available_at = #{retryAvailableAt}
+    WHERE exam_id = #{examId}
+  </update>
+
+</mapper>

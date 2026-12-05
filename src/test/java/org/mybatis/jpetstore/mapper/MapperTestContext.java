@@ -66,6 +66,7 @@ public class MapperTestContext {
     SqlSessionFactoryBean factoryBean = new SqlSessionFactoryBean();
     factoryBean.setDataSource(dataSource());
     factoryBean.setTypeAliasesPackage("org.mybatis.jpetstore.domain");
+    factoryBean.setTypeHandlersPackage("org.mybatis.jpetstore.mapper.typehandler");
     return factoryBean;
   }
 

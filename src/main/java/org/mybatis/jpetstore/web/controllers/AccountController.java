@@ -96,6 +96,11 @@ public class AccountController {
     account.setPassword(null);
     List<Product> myList = catalogService.getProductListByCategory(account.getFavouriteCategoryId());
     session.setAttribute("accountBean", new AccountSession(account, myList, true));
+    Object returnTo = session.getAttribute("licenseReturnTo");
+    session.removeAttribute("licenseReturnTo");
+    if (returnTo instanceof String && ((String) returnTo).matches("/license/study[?]productId=[A-Za-z0-9-]{1,10}")) {
+      return "redirect:" + returnTo;
+    }
     return "redirect:/catalog";
   }
 

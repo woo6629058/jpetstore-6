@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.CertificateMapper">
+
+  <sql id="columns">
+    cert_id AS certId, cert_no AS certNo, exam_id AS examId, userid AS userId, productid AS productId, score,
+    issued_at AS issuedAt
+  </sql>
+
+  <select id="getCertificateByCertNo" resultType="Certificate">
+    SELECT <include refid="columns" />
+    FROM pet_certificate
+    WHERE cert_no = #{certNo}
+  </select>
+
+  <select id="getCertificateByExam" resultType="Certificate">
+    SELECT <include refid="columns" />
+    FROM pet_certificate
+    WHERE exam_id = #{examId}
+  </select>
+
+  <select id="getCertificateByUserAndProduct" resultType="Certificate">
+    SELECT <include refid="columns" />
+    FROM pet_certificate
+    WHERE userid = #{userId} AND productid = #{productId}
+    ORDER BY issued_at DESC
+    LIMIT 1
+  </select>
+
+  <select id="getCertificateListByUser" resultType="Certificate">
+    SELECT <include refid="columns" />
+    FROM pet_certificate
+    WHERE userid = #{userId}
+    ORDER BY issued_at DESC
+  </select>
+
+  <insert id="insertCertificate" parameterType="Certificate" useGeneratedKeys="true" keyProperty="certId" keyColumn="cert_id">
+    INSERT INTO pet_certificate (cert_no, exam_id, userid, productid, score, issued_at)
+    VALUES (#{certNo}, #{examId}, #{userId}, #{productId}, #{score}, #{issuedAt})
+  </insert>
+
+</mapper>

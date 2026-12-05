@@ -14,13 +14,46 @@
 #    limitations under the License.
 #
 
-version: "3.9"
-
 services:
+  mysql:
+    container_name: jpetstore-mysql
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: jpetstore
+      MYSQL_USER: jpetstore
+      MYSQL_PASSWORD: jpetstore
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Asia/Seoul
+    # lower-case-table-names=1: Mapper XML uses upper-case table names (ex. FROM ITEM)
+    command: >-
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --lower-case-table-names=1
+    ports:
+      - 3306:3306
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/main/resources/database/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   jpetstore:
     container_name: jpetstore
     build:
       context: .
     ports:
       - 8080:8080
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/jpetstore?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Seoul&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: jpetstore
+      DB_PASSWORD: jpetstore
+    depends_on:
+      mysql:
+        condition: service_healthy
     restart: always
+
+volumes:
+  mysql-data:

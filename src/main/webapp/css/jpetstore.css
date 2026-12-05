@@ -318,3 +318,186 @@ body>#Banner {
   background-color:#ccc;
   text-align:left;
 }
+
+/* Pet License screens: common spacing */
+.SectionTitle {
+  margin-top: 4ex;
+}
+
+.PageEnd {
+  clear: both;
+  height: 5ex;
+}
+
+.ClearFloat {
+  clear: both;
+}
+
+.NoWrap {
+  white-space: nowrap;
+}
+
+/* space between a form table and its submit button */
+.FormActions {
+  margin-top: 2ex;
+}
+
+/* Pet License entry on product and item pages; same palette as the study/exam pages (license.css) */
+.LicenseEntry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 620px;
+  margin: 2ex auto 1ex;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  background: #f4f6f0;
+  border: 1px solid #e0e5db;
+  border-radius: 8px;
+  text-align: left;
+}
+.LicenseEntryText {
+  flex: 1;
+  min-width: 0;
+}
+.LicenseEntryTitle {
+  color: #171917;
+  font-size: 16px;
+  font-weight: 700;
+}
+.LicenseEntryNote {
+  margin-top: 2px;
+  color: #687064;
+  font-size: 14px;
+}
+.LicenseEntryStatus {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+.LicenseEntryStatus.Ready {
+  background: #e3f1cc;
+  color: #3c5711;
+}
+.LicenseEntryStatus.Preparing {
+  background: #ececec;
+  color: #555;
+}
+a.LicenseEntryButton, a.LicenseEntryButton:link, a.LicenseEntryButton:visited {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #171917;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+a.LicenseEntryButton.Secondary, a.LicenseEntryButton.Secondary:link, a.LicenseEntryButton.Secondary:visited {
+  background: #fff;
+  border: 1px solid #cbd3c2;
+  color: #171917;
+}
+a.LicenseEntryButton.Secondary:hover {
+  background: #f4f6f0;
+  color: #171917;
+}
+.CartLicenseNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 620px;
+  margin: 2ex auto;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  border: 1px solid #d7e8b5;
+  border-radius: 8px;
+  background: #f3f8e8;
+  text-align: left;
+}
+.CartLicenseNotice a.LicenseEntryButton, .CartLicenseNotice a.LicenseEntryButton:visited {
+  background: #a6ce39;
+  color: #171917;
+}
+.CartLicenseNotice a.LicenseEntryButton:hover {
+  background: #b7da60;
+  color: #171917;
+}
+.CartLicenseNotice p {
+  margin: 0;
+  padding: 0;
+  color: #171917;
+  font-size: 14px;
+}
+.LicenseEntry.Compact {
+  max-width: 520px;
+}
+a.LicenseEntryButton:hover {
+  background: #3c5711;
+  color: #fff;
+}
+
+/* keep the header menu (Sign Out | My Account | Admin | ?) on one line */
+#MenuContent {
+  white-space: nowrap;
+}
+#Logo { width: 27%; }
+#Menu { width: 49%; }
+#Search { width: 24%; }
+
+/* Member study and exam pages; keep the shared JPetStore header and colors. */
+#Catalog.License {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2ex;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.License h2, .License h3, .License h4 {
+  line-height: 1.5;
+}
+
+.License h4 { margin: 0 0 1ex; }
+.License p { padding: 1ex 0; }
+.License [hidden] { display: none !important; }
+.LicensePanel, .LicenseQuestion { margin: 2ex 0; padding: 2ex; border: 1px solid #ccc; background: #f8f8f8; }
+.LicenseNotice .SectionTitle { margin-top: 0; }
+.LicenseNav { display: flex; flex-wrap: wrap; gap: 1ex; margin: 2ex 0; }
+.LicenseNav a { display: inline-block; padding: .6ex 1ex; border: 1px solid #ccc; background: #fff; }
+.LicenseNav [data-answered="true"] { border-color: #005e21; background: #e9f4ec; }
+.LicenseArea { scroll-margin-top: 2ex; }
+.LicenseText { white-space: pre-wrap; overflow-wrap: anywhere; }
+.LicenseSource { font-size: .9em; color: #555; overflow-wrap: anywhere; }
+.LicenseBadge { display: inline-block; padding: 0 .7ex; background: #e2e2e2; font-size: .85em; }
+.LicenseEmpty { padding: 2ex !important; border: 1px dashed #aaa; background: #fafafa; }
+.LicenseList { padding-left: 3ex; }
+.LicenseList li { margin: 1ex 0; }
+.LicenseActions { margin: 2ex 0; }
+.LicenseActions .Button, .LicenseActions button { display: inline-block; padding: 1ex 2ex !important; font-size: 1em !important; }
+.License button { border: 1px solid #005e21; background: #005e21; color: white; cursor: pointer; }
+.License button:disabled, .License input:disabled { opacity: .65; cursor: wait; }
+.License a:focus-visible, .License button:focus-visible, .License input:focus-visible, .License textarea:focus-visible { outline: 3px solid #9b6900; outline-offset: 2px; }
+.LicenseQuestion { min-width: 0; }
+.LicenseQuestion legend { font-weight: bold; padding: 0 .7ex; }
+.LicenseOption { display: block; padding: 1ex; margin: .6ex 0; background: #ececec; cursor: pointer; }
+.LicenseQuestion textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 1ex; }
+.LicenseAnswerStatus { display: inline-block; margin-bottom: 1ex; color: #555; }
+.License progress { display: block; width: 100%; accent-color: #005e21; margin-top: 1ex; }
+.LicenseDialog { max-width: 480px; width: calc(100% - 8ex); border: 1px solid #555; padding: 3ex; }
+.LicenseDialog::backdrop { background: rgba(0, 0, 0, .45); }
+.LicenseDialog .SectionTitle { margin-top: 0; }
+.LicenseTableScroll { overflow-x: auto; margin: 2ex 0; }
+.License caption { text-align: left; padding: 0 0 1ex; color: #555; }
+.License table { width: 100%; }
+.License td, .License th { padding: 1ex; overflow-wrap: anywhere; }
+.LicenseReview td { white-space: pre-wrap; }
+.LicenseReview td:first-child { width: 18%; min-width: 8ex; font-weight: bold; }
+.LicenseResult { text-align: center; border-top: 4px solid #005e21; }
+.LicenseResult .SectionTitle { margin-top: 0; }
+.LicenseScore { font-size: 1.8em; font-weight: bold; }

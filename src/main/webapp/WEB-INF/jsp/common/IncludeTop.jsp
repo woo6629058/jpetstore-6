@@ -24,7 +24,7 @@
 <html lang="en">
 
 <head>
-    <link rel="StyleSheet" href="${pageContext.request.contextPath}/css/jpetstore.css" type="text/css" media="screen" />
+    <link rel="StyleSheet" href="${pageContext.request.contextPath}/css/jpetstore.css?v=20261205-4" type="text/css" media="screen" />
     <meta name="generator" content="HTML Tidy for Linux/x86 (vers 1st November 2002), see www.w3.org" />
     <title>JPetStore Demo</title>
     <meta content="text/html; charset=windows-1252" http-equiv="Content-Type" />
@@ -55,6 +55,12 @@
                         <a href="${pageContext.request.contextPath}/account/signoff">Sign Out</a>
                         <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
                         <a href="${pageContext.request.contextPath}/account/edit">My Account</a>
+                        <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
+                        <a href="${pageContext.request.contextPath}/license/certificates">My Licenses</a>
+                        <c:if test="${sessionScope.isAdmin}">
+                            <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
+                            <a href="${pageContext.request.contextPath}/admin/questions">Admin</a>
+                        </c:if>
                     </c:otherwise>
                 </c:choose>
                 <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />

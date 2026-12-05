@@ -1,0 +1,68 @@
+/**
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+/* Pet License certificate (screen and A4 print). */
+.CertPage { padding: 24px 12px 32px; background: #eef2ea; color: #171917; font-family: inherit; }
+:where(.CertPage) p, :where(.CertPage) h1, :where(.CertPage) dl, :where(.CertPage) dd { padding: 0; font-family: inherit; }
+.CertPage h1 { line-height: 1.3; }
+.CertToolbar { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto 16px; }
+.CertBack, .CertBack:visited { color: #3c5711; font-size: 15px; font-weight: 600; text-decoration: none; }
+.CertBack::before { content: "\2039"; margin-right: 6px; }
+.CertPrintButton { min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: #a6ce39; color: #171917; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.CertPrintButton:hover { background: #b7da60; }
+.CertSheet { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 52px 56px; background: #fff; border: 1px solid #e0e5db; border-radius: 4px; box-shadow: 0 18px 48px rgba(40, 60, 20, .10); text-align: left; }
+.CertHeader { padding-bottom: 24px; border-bottom: 1px solid #e0e5db; }
+.CertBrand { margin: 0; color: #171917; font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+.CertService { margin: 6px 0 0; color: #687064; font-size: 12px; }
+.CertTitle { display: flex; flex-direction: column; align-items: center; padding: 48px 0 32px; text-align: center; }
+.CertTitleIcon { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; margin-bottom: 18px; border-radius: 50%; background: #eef5df; color: #4b671c; }
+.CertTitle h1 { margin: 0; color: #171917; font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.CertSubtitle { margin: 8px 0 0; color: #8a9282; font-size: 12px; font-weight: 600; letter-spacing: 2px; }
+.CertNumber { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; padding: 14px 18px; border-radius: 10px; background: #f4f6f0; color: #687064; font-size: 12px; }
+.CertNumber strong { color: #3c5711; font-size: 13px; letter-spacing: 1px; }
+.CertStatement { margin: 0 0 28px; color: #4b5345; font-size: 15px; line-height: 1.8; text-align: center; }
+.CertStatement strong { color: #171917; font-size: 17px; }
+.CertInfo { margin: 0; padding: 18px 24px; border: 1px solid #e0e5db; border-radius: 14px; }
+.CertRow { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; padding: 12px 0; }
+.CertRow + .CertRow { border-top: 1px solid #eef1ea; }
+.CertRow dt { color: #687064; font-size: 13px; font-weight: 600; }
+.CertRow dd { margin: 0; color: #171917; font-size: 15px; font-weight: 600; word-break: keep-all; }
+.CertAnimal { display: flex; align-items: center; gap: 12px; }
+.CertAnimal img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.CertAnimal small { display: block; margin-top: 2px; color: #8a9282; font-size: 12px; font-weight: 500; }
+.CertMuted { color: #8a9282; font-size: 13px; font-weight: 500; }
+.CertNotice { margin: 24px 0 0; padding: 16px; border-radius: 12px; background: #eef5df; color: #3c5711; font-size: 13px; font-weight: 600; text-align: center; }
+.CertFooter { margin-top: 56px; text-align: center; }
+.CertIssuer { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.CertIssuer strong { color: #171917; font-size: 20px; font-weight: 800; }
+.CertIssuer span { color: #687064; font-size: 12px; }
+.CertDisclaimer { margin: 28px 0 0; color: #8a9282; font-size: 10px; line-height: 1.7; }
+.CertHint { max-width: 720px; margin: 14px auto 0; color: #687064; font-size: 12px; text-align: center; }
+
+@media (max-width: 600px) {
+  .CertSheet { padding: 32px 22px; border-radius: 12px; }
+  .CertTitle h1 { font-size: 26px; }
+  .CertNumber { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .CertRow { grid-template-columns: 84px 1fr; gap: 12px; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; }
+  #Header, #Footer, #PoweredBy, #Banner, #BackLink, .CertNoPrint { display: none !important; }
+  #Content, #Main, .CertPage { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .CertSheet { max-width: none; width: 210mm; min-height: 297mm; margin: 0; padding: 20mm 18mm; border: 0; border-radius: 0; box-shadow: none; }
+  .CertInfo, .CertNotice { break-inside: avoid; }
+}

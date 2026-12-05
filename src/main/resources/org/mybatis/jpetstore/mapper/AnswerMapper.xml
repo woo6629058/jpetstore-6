@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.AnswerMapper">
+
+  <sql id="columns">
+    a.exam_question_id AS examQuestionId, a.user_answer AS userAnswer, a.correct, a.score,
+    a.included_concepts AS includedConcepts, a.missing_concepts AS missingConcepts, a.feedback,
+    a.off_topic AS offTopic
+  </sql>
+
+  <select id="getAnswer" resultType="Answer">
+    SELECT <include refid="columns" />
+    FROM pet_answer a
+    WHERE a.exam_question_id = #{examQuestionId}
+  </select>
+
+  <select id="getAnswerListByExam" resultType="Answer">
+    SELECT <include refid="columns" />
+    FROM pet_answer a
+    JOIN pet_exam_question q ON q.exam_question_id = a.exam_question_id
+    WHERE q.exam_id = #{examId}
+    ORDER BY q.seq
+  </select>
+
+  <insert id="insertAnswer" parameterType="Answer">
+    INSERT INTO pet_answer (exam_question_id, user_answer, correct, score, included_concepts, missing_concepts,
+      feedback, off_topic)
+    VALUES (#{examQuestionId}, #{userAnswer}, #{correct}, #{score}, #{includedConcepts}, #{missingConcepts},
+      #{feedback}, #{offTopic})
+  </insert>
+
+  <update id="updateAnswer" parameterType="Answer">
+    UPDATE pet_answer SET
+      user_answer = #{userAnswer},
+      correct = #{correct},
+      score = #{score},
+      included_concepts = #{includedConcepts},
+      missing_concepts = #{missingConcepts},
+      feedback = #{feedback},
+      off_topic = #{offTopic}
+    WHERE exam_question_id = #{examQuestionId}
+  </update>
+
+</mapper>

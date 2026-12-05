@@ -17,12 +17,16 @@ package org.mybatis.jpetstore.web.controllers;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Cart;
+import org.mybatis.jpetstore.domain.CartItem;
+import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Order;
+import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -60,6 +64,9 @@ public class OrderController {
   /** The order service. */
   @Autowired
   private OrderService orderService;
+
+  @Autowired
+  private CertificateService certificateService;
 
   /**
    * List orders.
@@ -107,6 +114,12 @@ public class OrderController {
       return "redirect:/account";
     }
     if (cart != null) {
+      try {
+        requirePurchaseEligibility(accountSession.getAccount().getUsername(), cart);
+      } catch (IllegalStateException exception) {
+        model.addAttribute("message", exception.getMessage());
+        return ERROR_VIEW;
+      }
       Order order = new Order();
       order.initOrder(accountSession.getAccount(), cart);
       session.setAttribute("order", order);
@@ -145,7 +158,12 @@ public class OrderController {
     // submits confirmed=true with no other fields, so @ModelAttribute Order is empty
     if (confirmed) {
       if (sessionOrder != null) {
-        orderService.insertOrder(sessionOrder);
+        try {
+          orderService.insertOrder(sessionOrder);
+        } catch (IllegalStateException exception) {
+          model.addAttribute("message", exception.getMessage());
+          return ERROR_VIEW;
+        }
         session.setAttribute("cart", new Cart());
         model.addAttribute("message", "Thank you, your order has been submitted.");
         model.addAttribute("order", sessionOrder);
@@ -203,6 +221,16 @@ public class OrderController {
       session.setAttribute("order", order);
       model.addAttribute("order", order);
       return CONFIRM_VIEW;
+    }
+  }
+
+  private void requirePurchaseEligibility(String userId, Cart cart) {
+    Iterator<CartItem> items = cart.getAllCartItems();
+    while (items.hasNext()) {
+      Item item = items.next().getItem();
+      if (item.getProduct() != null) {
+        certificateService.requirePurchaseEligibility(userId, item.getProduct().getProductId());
+      }
     }
   }
 

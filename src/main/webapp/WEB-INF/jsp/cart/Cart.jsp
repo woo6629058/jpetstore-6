@@ -20,6 +20,10 @@
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
 
 <div id="Catalog">
+    <c:if test="${not empty blockedProduct}"><div class="CartLicenseNotice" role="alert">
+        <p><strong><c:out value="${blockedProduct.name}" /></strong>은(는) Pet License 인증을 받은 회원만 구매할 수 있어요.</p>
+        <a class="LicenseEntryButton" href="${pageContext.request.contextPath}/license/study?productId=${blockedProduct.productId}">사전학습 하러 가기</a>
+    </div></c:if>
 
     <div id="Cart">
 

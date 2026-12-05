@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.ExamQuestionMapper">
+
+  <sql id="columns">
+    exam_question_id AS examQuestionId, exam_id AS examId, question_id AS questionId, seq,
+    knowledge_id AS knowledgeId, area, type, question, options, answer, key_concepts AS keyConcepts, explanation,
+    difficulty, points
+  </sql>
+
+  <select id="getExamQuestion" resultType="ExamQuestion">
+    SELECT <include refid="columns" />
+    FROM pet_exam_question
+    WHERE exam_question_id = #{examQuestionId}
+  </select>
+
+  <select id="getExamQuestionListByExam" resultType="ExamQuestion">
+    SELECT <include refid="columns" />
+    FROM pet_exam_question
+    WHERE exam_id = #{examId}
+    ORDER BY seq
+  </select>
+
+  <insert id="insertExamQuestion" parameterType="ExamQuestion" useGeneratedKeys="true" keyProperty="examQuestionId"
+    keyColumn="exam_question_id">
+    INSERT INTO pet_exam_question (exam_id, question_id, seq, knowledge_id, area, type, question, options, answer,
+      key_concepts, explanation, difficulty, points)
+    VALUES (#{examId}, #{questionId}, #{seq}, #{knowledgeId}, #{area}, #{type}, #{question}, #{options}, #{answer},
+      #{keyConcepts}, #{explanation}, #{difficulty}, #{points})
+  </insert>
+
+  <select id="getQuestionUsageList" resultType="QuestionUsage">
+    SELECT q.question_id AS questionId, MAX(e.started_at) AS lastUsedAt
+    FROM pet_exam_question q
+    JOIN pet_exam e ON e.exam_id = q.exam_id
+    WHERE e.userid = #{userId} AND e.productid = #{productId}
+    GROUP BY q.question_id
+  </select>
+
+</mapper>

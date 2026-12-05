@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.KnowledgeMapper">
+
+  <sql id="columns">
+    knowledge_id AS knowledgeId, productid AS productId, area, title, content, importance, difficulty,
+    key_concepts AS keyConcepts, source, verified
+  </sql>
+
+  <select id="getKnowledge" resultType="Knowledge">
+    SELECT <include refid="columns" />
+    FROM pet_knowledge
+    WHERE knowledge_id = #{knowledgeId}
+  </select>
+
+  <select id="getVerifiedKnowledgeListByProduct" resultType="Knowledge">
+    SELECT <include refid="columns" />
+    FROM pet_knowledge
+    WHERE productid = #{productId} AND verified = TRUE
+    ORDER BY knowledge_id
+  </select>
+
+  <insert id="insertKnowledge" parameterType="Knowledge" useGeneratedKeys="true" keyProperty="knowledgeId" keyColumn="knowledge_id">
+    INSERT INTO pet_knowledge (productid, area, title, content, importance, difficulty, key_concepts, source, verified)
+    VALUES (#{productId}, #{area}, #{title}, #{content}, #{importance}, #{difficulty}, #{keyConcepts}, #{source},
+      #{verified})
+  </insert>
+
+</mapper>

@@ -33,6 +33,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.junit5.ScreenShooterExtension;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,10 +80,16 @@ class ScreenTransitionIT {
   }
 
   /**
-   * Test order.
+   * Test order. The signed-in member gets temporary certificates for the two pets in the cart.
    */
   @Test
-  void testOrder() {
+  void testOrder() throws SQLException {
+    try (TemporaryCertificates certificates = new TemporaryCertificates("j2ee", "FI-FW-02", "AV-CB-01")) {
+      orderPets();
+    }
+  }
+
+  private void orderPets() {
 
     // Open the home page
     open("/");
@@ -103,14 +117,14 @@ class ScreenTransitionIT {
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Goldfish"));
 
     // Add a item to the cart
-    $(By.linkText("Add to Cart")).click();
+    $(By.linkText("구매하기")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Shopping Cart"));
 
     // Add a item to the cart
-    $(By.cssSelector("#QuickLinks a:nth-of-type(5)")).click();
+    $(By.cssSelector("#QuickLinks a:nth-of-type(6)")).click();
     $(By.linkText("AV-CB-01")).click();
     $(By.linkText("EST-18")).click();
-    $(By.linkText("Add to Cart")).click();
+    $(By.linkText("구매하기")).click();
     $(By.cssSelector("#Cart tr:nth-of-type(4) td")).shouldBe(text("Sub Total: $199.00"));
 
     // Update quantity
@@ -157,6 +171,31 @@ class ScreenTransitionIT {
     // Sign out
     $(By.linkText("Sign Out")).click();
     $(By.id("WelcomeContent")).shouldBe(empty);
+
+  }
+
+  /**
+   * Pet purchase requires a certificate.
+   */
+  @Test
+  void testPetPurchaseRequiresCertificate() {
+
+    open("/");
+    $(By.linkText("Enter the Store")).click();
+    $(By.linkText("Sign In")).click();
+    $(By.name("username")).setValue("j2ee");
+    $(By.name("password")).setValue("j2ee");
+    $(By.name("signon")).click();
+    $(By.id("WelcomeContent")).shouldBe(text("Welcome ABC!"));
+
+    // The catalog button is disabled without a certificate.
+    open("/catalog/viewProduct?productId=RP-SN-01");
+    $(By.cssSelector("#Catalog h2")).shouldBe(text("Rattlesnake"));
+    $(By.cssSelector("#Catalog button[disabled]")).shouldBe(text("인증 필요"));
+
+    // Direct requests are rejected by the cart controller too.
+    open("/cart/addItem?workingItemId=EST-11");
+    $(By.cssSelector("#Catalog .CartLicenseNotice")).shouldBe(text("Pet License 인증을 받은 회원만 구매할 수 있어요"));
 
   }
 
@@ -376,24 +415,28 @@ class ScreenTransitionIT {
     $(By.linkText("Enter the Store")).click();
     $(By.id("WelcomeContent")).shouldBe(empty);
 
-    // Move to Fish category
+    // Move to All products
     $(By.cssSelector("#QuickLinks a:nth-of-type(1)")).click();
+    $(By.cssSelector("#Catalog h2")).shouldBe(text("All Products"));
+
+    // Move to Fish category
+    $(By.cssSelector("#QuickLinks a:nth-of-type(2)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Fish"));
 
     // Move to Dogs category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(2)")).click();
+    $(By.cssSelector("#QuickLinks a:nth-of-type(3)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Dogs"));
 
     // Move to Reptiles category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(3)")).click();
+    $(By.cssSelector("#QuickLinks a:nth-of-type(4)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Reptiles"));
 
     // Move to Cats category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(4)")).click();
+    $(By.cssSelector("#QuickLinks a:nth-of-type(5)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Cats"));
 
     // Move to Birds category
-    $(By.cssSelector("#QuickLinks a:nth-of-type(5)")).click();
+    $(By.cssSelector("#QuickLinks a:nth-of-type(6)")).click();
     $(By.cssSelector("#Catalog h2")).shouldBe(text("Birds"));
   }
 
@@ -481,6 +524,65 @@ class ScreenTransitionIT {
       orderId = matcher.group(1);
     }
     return orderId;
+  }
+
+  /**
+   * Inserts passed exams and certificates straight into the local database and removes them afterwards.
+   */
+  private static final class TemporaryCertificates implements AutoCloseable {
+
+    private final Connection connection;
+    private final List<Long> examIds = new ArrayList<>();
+
+    TemporaryCertificates(String userId, String... productIds) throws SQLException {
+      connection = DriverManager.getConnection(env("DB_URL",
+          "jdbc:mysql://localhost:3306/jpetstore?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Seoul&useSSL=false&allowPublicKeyRetrieval=true"),
+          env("DB_USERNAME", "jpetstore"), env("DB_PASSWORD", "jpetstore"));
+      for (String productId : productIds) {
+        try (PreparedStatement exam = connection.prepareStatement(
+            "INSERT INTO pet_exam (userid, productid, status, total_score, pass_score, result, started_at, submitted_at) "
+                + "VALUES (?, ?, 'DONE', 100, 70, 'PASS', NOW(), NOW())",
+            Statement.RETURN_GENERATED_KEYS)) {
+          exam.setString(1, userId);
+          exam.setString(2, productId);
+          exam.executeUpdate();
+          try (ResultSet keys = exam.getGeneratedKeys()) {
+            keys.next();
+            examIds.add(keys.getLong(1));
+          }
+        }
+        try (PreparedStatement certificate = connection.prepareStatement(
+            "INSERT INTO pet_certificate (cert_no, exam_id, userid, productid, score, issued_at) VALUES (?, ?, ?, ?, 100, NOW())")) {
+          certificate.setString(1, "IT" + Long.toHexString(System.nanoTime()).toUpperCase());
+          certificate.setLong(2, examIds.get(examIds.size() - 1));
+          certificate.setString(3, userId);
+          certificate.setString(4, productId);
+          certificate.executeUpdate();
+        }
+      }
+    }
+
+    @Override
+    public void close() throws SQLException {
+      try (connection) {
+        for (Long examId : examIds) {
+          try (
+              PreparedStatement certificate = connection
+                  .prepareStatement("DELETE FROM pet_certificate WHERE exam_id = ?");
+              PreparedStatement exam = connection.prepareStatement("DELETE FROM pet_exam WHERE exam_id = ?")) {
+            certificate.setLong(1, examId);
+            certificate.executeUpdate();
+            exam.setLong(1, examId);
+            exam.executeUpdate();
+          }
+        }
+      }
+    }
+
+    private static String env(String name, String fallback) {
+      String value = System.getenv(name);
+      return value == null || value.isBlank() ? fallback : value;
+    }
   }
 
 }

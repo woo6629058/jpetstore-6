@@ -30,6 +30,20 @@
 
     <context:component-scan base-package="org.mybatis.jpetstore.web.controllers" />
 
+    <mvc:interceptors>
+        <!-- remember whether the signed-in member is an admin (sessionScope.isAdmin) for the header menu -->
+        <bean class="org.mybatis.jpetstore.web.interceptor.AdminMenuInterceptor">
+            <constructor-arg ref="adminService" />
+        </bean>
+        <!-- only admins (pet_admin) can access /admin/** -->
+        <mvc:interceptor>
+            <mvc:mapping path="/admin/**" />
+            <bean class="org.mybatis.jpetstore.web.interceptor.AdminInterceptor">
+                <constructor-arg ref="adminService" />
+            </bean>
+        </mvc:interceptor>
+    </mvc:interceptors>
+
     <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
         <property name="prefix" value="/WEB-INF/jsp/" />
         <property name="suffix" value=".jsp" />

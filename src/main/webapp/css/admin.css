@@ -1,0 +1,86 @@
+/**
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+/* Admin question bank pages. Load after license.css; reuses its colors (.License). */
+.Admin .LicenseHeading { margin-bottom: 1ex; }
+.Admin .SectionTitle { margin: 4ex 0 1.5ex; scroll-margin-top: 16px; }
+.Admin td, .Admin th { padding: 10px 12px; vertical-align: top; text-align: left; overflow-wrap: normal; word-break: keep-all; }
+/* wide tables scroll sideways on small screens instead of squeezing text into one-letter columns */
+.Admin .LicenseTableScroll table { min-width: 860px; }
+.Admin th { white-space: nowrap; }
+.Admin td.Num, .Admin th.Num { text-align: right; white-space: nowrap; }
+.Admin table a { color: #3f5f12; }
+.Admin .Muted { color: var(--pet-muted); font-size: 13px; }
+.Admin .PrepIssue { margin-top: 4px; white-space: pre; font-size: 12px; }
+.Admin .LicenseTableScroll td, .Admin .LicenseTableScroll th { padding: 12px 10px; }
+/* product id on the first line, name on the second line; the column is wide enough that names do not wrap */
+.Admin td.ProductCell { min-width: 170px; white-space: nowrap; }
+
+/* status badges */
+.AdminBadge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
+.Admin h2 .AdminBadge { font-size: 13px; margin-left: 4px; }
+.AdminBadge.DRAFT { background: #fff3cd; color: #7a5a00; }
+.AdminBadge.PUBLISHED, .AdminBadge.Ready { background: #e3f1cc; color: #3c5711; }
+.AdminBadge.REJECTED, .AdminBadge.Blocked { background: #fbe2df; color: #9b2c1f; }
+.AdminBadge.RETIRED { background: #ececec; color: #555; }
+.AdminBadge.AI { background: #e5edfb; color: #284f9b; }
+.AdminBadge.MANUAL { background: #f1f1ee; color: #555; }
+
+/* filter bar and action rows */
+.AdminFilter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px; margin: 0 0 16px; background: var(--pet-soft); border-radius: 8px; }
+.AdminFilter label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--pet-muted); }
+.AdminFilter select { min-width: 120px; }
+.Admin select, .Admin input[type="text"], .Admin input[type="number"], .Admin textarea {
+  font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #cbd3c2; border-radius: 6px; background: #fff; box-sizing: border-box;
+}
+.Admin select, .Admin input[type="text"], .Admin input[type="number"] { height: 40px; }
+/* buttons match the 40px controls next to them */
+#Catalog.License.Admin input[type="submit"], #Catalog.License.Admin a.Button { min-height: 40px; padding: 8px 18px !important; font-size: 14px !important; }
+.Admin p.Muted { font-size: 14px; }
+.Admin textarea, .Admin input.Wide { width: 100%; }
+.Admin input[type="number"] { width: 80px; }
+.Admin select.Wide { width: 100%; }
+.AdminToolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.AdminToolbar strong { margin-right: 4px; }
+#Catalog.License.Admin .Secondary { background: #edf0e8; }
+#Catalog.License.Admin .Danger { background: #f6d8d3; color: #7d2216; }
+
+/* question detail */
+.AdminMeta { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 24px; margin: 16px 0 24px; padding: 16px; background: var(--pet-soft); border-radius: 8px; }
+.AdminMeta dt { font-size: 12px; color: var(--pet-muted); }
+.AdminMeta dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.AdminBlock { margin: 0 0 20px; }
+.AdminBlock h4 { margin: 0 0 6px; font-size: 13px; color: var(--pet-muted); font-weight: 650; }
+.AdminQuestionText { font-size: 1.15em; font-weight: 600; white-space: pre-wrap; }
+.AdminOptions { list-style: none; padding: 0; margin: 0; }
+.AdminOptions li { padding: 8px 12px; margin: 6px 0; border: 1px solid var(--pet-line); border-radius: 6px; }
+.AdminOptions li.Answer { background: #f0f6e3; border-color: #9dbf4e; font-weight: 600; }
+.AdminChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.AdminChips span { padding: 3px 10px; border-radius: 12px; background: #eef5df; color: #3c5711; font-size: 13px; }
+.AdminErrors { margin: 16px 0; padding: 12px 20px 12px 36px; background: #fbe2df; color: #7d2216; border-radius: 6px; }
+.AdminReview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; background: var(--pet-soft); border-radius: 8px; }
+.AdminReview form { display: flex; align-items: center; gap: 8px; margin: 0; }
+.AdminKnowledge { padding: 14px 0; border-bottom: 1px solid var(--pet-line); }
+.AdminKnowledge p { margin: 6px 0; }
+
+/* forms */
+.AdminForm { margin: 8px 0; }
+.AdminForm th { width: 150px; background: #f7f8f4; vertical-align: middle; }
+.AdminForm .Options input { margin: 3px 0; }
+.AdminHelp { display: block; margin-top: 4px; font-size: 12px; color: var(--pet-muted); }
+.Admin .AdminNav { position: static; justify-content: flex-start; gap: 8px; border-bottom: 0; }
+.Admin .AdminNav a { flex: 0 0 auto; min-width: 0; padding: 8px 16px; border: 1px solid var(--pet-line); border-radius: 999px; background: #fff; font-size: 14px; }
+.Admin .AdminNav a:hover { border-color: #9dbf4e; background: var(--pet-soft); }
+.Admin .SectionTitle[id] { scroll-margin-top: 24px; }

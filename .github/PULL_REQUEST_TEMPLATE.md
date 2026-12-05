@@ -19,10 +19,10 @@
 ## PR 전 필수 체크리스트
 
 - [ ] 대상 브랜치가 `develop`인지 확인했습니다.
-- [ ] 로컬에서 정상 동작을 확인했습니다. (`./mvnw clean package -DskipTests` 후 `./mvnw cargo:run -P tomcat9`)
-- [ ] `./mvnw clean verify`로 기존 테스트 통과를 확인했습니다.
+- [ ] 로컬에서 정상 동작을 확인했습니다. (로컬 MySQL 실행 후 `./mvnw clean package -DskipTests`, `./mvnw cargo:run -P tomcat9`)
+- [ ] 로컬 MySQL이 실행 중인 상태에서 `./mvnw clean verify`로 기존 테스트 통과를 확인했습니다.
 - [ ] 기존 URL, View 이름, 기존 테이블 구조와 초기 데이터를 변경하지 않았습니다.
-- [ ] Java 8 문법만 사용했습니다.
+- [ ] DB 스키마·초기 데이터를 바꿨다면 MySQL 스크립트와 HSQLDB 스크립트를 함께 수정했습니다.
 - [ ] 불필요한 로그 또는 주석을 제거했습니다.
 - [ ] 민감 정보가 포함되지 않았는지 확인했습니다.
 
