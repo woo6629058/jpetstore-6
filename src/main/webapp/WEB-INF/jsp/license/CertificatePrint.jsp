@@ -41,7 +41,7 @@
 
         <section class="CertNumber">인증 번호<strong><c:out value="${certificate.certNo}" /></strong></section>
 
-        <p class="CertStatement"><strong><c:out value="${certificate.userId}" /></strong> 님은 아래 동물의 사전학습과 시험을 마치고<br />입양 준비를 마쳤음을 인증합니다.</p>
+        <p class="CertStatement"><strong><c:out value="${holderName}" /></strong> 님은 아래 동물의 사전학습과 시험을 마치고<br />입양 준비를 마쳤음을 인증합니다.</p>
 
         <dl class="CertInfo">
             <div class="CertRow"><dt>인증 동물</dt><dd>
@@ -52,7 +52,7 @@
             </dd></div>
             <div class="CertRow"><dt>시험 점수</dt><dd>${certificate.score}점 <span class="CertMuted">(합격 기준 ${exam.passScore}점)</span></dd></div>
             <div class="CertRow"><dt>합격일</dt><dd><fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy년 M월 d일" timeZone="Asia/Seoul" /></dd></div>
-            <div class="CertRow"><dt>인증자</dt><dd><c:out value="${certificate.userId}" /></dd></div>
+            <div class="CertRow"><dt>인증자</dt><dd><c:out value="${holderName}" /></dd></div>
         </dl>
 
         <p class="CertNotice">이 인증서가 있는 회원은 JPetStore에서 위 동물을 구매할 수 있습니다.</p>
@@ -66,4 +66,5 @@
     <p class="CertHint CertNoPrint">인쇄 창에서 대상을 <strong>PDF로 저장</strong>으로 선택해 주세요.</p>
 </div>
 
+<script>document.title = "PetLicense_${certificate.certNo}";</script>
 <%@ include file="../common/IncludeBottom.jsp"%>

@@ -142,6 +142,7 @@
 #Catalog.License .Button.Secondary:hover { background: var(--pet-soft); }
 .LicenseVerifyResult { display: flex; align-items: center; gap: 14px; margin: 16px 0 8px; padding: 18px 22px; border: 1px solid #d7e8b5; border-radius: 12px; background: #f3f8e8; }
 .License .LicenseVerifyResult p { margin: 0; color: #4b5345; }
+.LicenseVerifyResult.Invalid { border-color: #ecd3cd; background: #fbf3f1; }
 .LicenseVerifyTable td:first-child { width: 140px; color: var(--pet-muted); }
 .LicenseCertTable th:nth-child(2), .LicenseCertTable th:nth-child(3) { width: 110px; }
 .LicenseCertTable td { white-space: nowrap; }

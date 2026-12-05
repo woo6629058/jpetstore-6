@@ -51,7 +51,7 @@ public class CertificateService {
       return existing;
     }
     Certificate certificate = new Certificate();
-    certificate.setCertNo(UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase());
+    certificate.setCertNo("PL-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase());
     certificate.setExamId(examId);
     certificate.setUserId(userId);
     certificate.setProductId(exam.getProductId());
@@ -62,10 +62,14 @@ public class CertificateService {
   }
 
   public Certificate getByNumber(String certNo) {
-    if (certNo == null || !certNo.matches("[A-Fa-f0-9]{16}")) {
+    if (certNo == null) {
       return null;
     }
-    return certificateMapper.getCertificateByCertNo(certNo.toUpperCase());
+    String normalized = certNo.trim().toUpperCase();
+    if (!normalized.matches("(PL-)?[0-9A-F]{16}")) {
+      return null;
+    }
+    return certificateMapper.getCertificateByCertNo(normalized);
   }
 
   public List<Certificate> getByUser(String userId) {
