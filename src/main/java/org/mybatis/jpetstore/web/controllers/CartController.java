@@ -115,7 +115,7 @@ public class CartController {
       try {
         certificateService.requirePurchaseEligibility(userId, item.getProduct().getProductId());
       } catch (IllegalStateException exception) {
-        model.addAttribute("message", exception.getMessage());
+        model.addAttribute("blockedProduct", item.getProduct());
         model.addAttribute("cart", cart);
         return "cart/Cart";
       }
@@ -214,7 +214,7 @@ public class CartController {
             certificateService.requirePurchaseEligibility(account.getAccount().getUsername(),
                 item.getProduct().getProductId());
           } catch (IllegalStateException exception) {
-            model.addAttribute("message", exception.getMessage());
+            model.addAttribute("blockedProduct", item.getProduct());
             model.addAttribute("cart", cart);
             return "cart/Cart";
           }

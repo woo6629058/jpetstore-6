@@ -44,18 +44,7 @@
 
     </form>
 
-    <p><a href="${pageContext.request.contextPath}/order/list">My Orders</a></p>
-    <h3 class="SectionTitle">입양 인증서</h3>
-    <c:choose><c:when test="${empty certificates}"><p>발급된 인증서가 없습니다. 각 동물의 시험에 합격하면 인증서가 목록에 추가됩니다.</p></c:when><c:otherwise>
-        <div class="LicenseTableScroll"><table><tr><th>인증 동물</th><th>합격일</th><th>인증 번호</th><th>인증서</th></tr>
-            <c:forEach var="certificate" items="${certificates}"><tr>
-                <td><c:out value="${certificateProducts[certificate.productId].name}" /> (<c:out value="${certificate.productId}" />)</td>
-                <td><fmt:formatDate value="${certificate.issuedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></td>
-                <td><c:out value="${certificate.certNo}" /></td>
-                <td><a class="Button" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a></td>
-            </tr></c:forEach>
-        </table></div>
-    </c:otherwise></c:choose>
+    <a href="${pageContext.request.contextPath}/order/list">My Orders</a>
 </div>
 
 <%@ include file="../common/IncludeBottom.jsp"%>

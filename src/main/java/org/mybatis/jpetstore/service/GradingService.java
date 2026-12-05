@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.service;
 import java.text.Normalizer;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -125,8 +126,9 @@ public class GradingService {
           answer.setFeedback(result.isOffTopic() ? "누락된 필수 개념: " + String.join(", ", result.getMissingConcepts())
               : result.getFeedback());
         } else {
-          boolean correct = question.getAnswer().stream()
-              .anyMatch(a -> normalize(a).equals(normalize(answer.getUserAnswer())));
+          boolean correct = question.getType() == QuestionType.SHORT_ANSWER
+              ? shortAnswerMatches(question.getAnswer(), answer.getUserAnswer())
+              : question.getAnswer().stream().anyMatch(a -> normalize(a).equals(normalize(answer.getUserAnswer())));
           answer.setScore(correct ? question.getPoints() : 0);
           answer.setFeedback(correct ? "정답입니다." : question.getExplanation());
         }
@@ -188,7 +190,27 @@ public class GradingService {
         && actual.equals(new HashSet<>(question.getKeyConcepts()));
   }
 
-  private String normalize(String value) {
-    return Normalizer.normalize(value, Normalizer.Form.NFKC).replaceAll("[\\s\\p{Z}]+", "").toLowerCase(Locale.ROOT);
+  /**
+   * Short answers also count when the sentence ends with an accepted answer, e.g. "바닷물이 아닌 민물" or "민물입니다" for "민물".
+   */
+  static boolean shortAnswerMatches(List<String> accepted, String userAnswer) {
+    String user = normalize(userAnswer);
+    String trimmed = user.replaceAll("[.!?。]+$", "").replaceAll("(입니다|이에요|예요|이다|요)$", "");
+    for (String candidate : accepted) {
+      String expected = normalize(candidate);
+      if (expected.isEmpty()) {
+        continue;
+      }
+      if (user.equals(expected) || trimmed.equals(expected)
+          || expected.length() >= 2 && (user.endsWith(expected) || trimmed.endsWith(expected))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String normalize(String value) {
+    return value == null ? ""
+        : Normalizer.normalize(value, Normalizer.Form.NFKC).replaceAll("[\\s\\p{Z}]+", "").toLowerCase(Locale.ROOT);
   }
 }

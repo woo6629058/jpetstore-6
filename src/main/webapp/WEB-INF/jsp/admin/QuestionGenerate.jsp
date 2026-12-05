@@ -17,18 +17,15 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261205-2" />
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />
 
-<div id="BackLink">
-    <a href="${base}?productId=${fn:escapeXml(productId)}#question-list">문제 목록으로</a>
-</div>
-<div class="ClearFloat"></div>
 
 <div id="Catalog" class="License Admin">
 
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${base}?productId=${fn:escapeXml(productId)}#question-list">Admin</a><span>/</span>AI 초안 생성</nav>
     <header class="LicenseHeading">
         <h2>${fn:escapeXml(productId)} AI 초안 생성</h2>
         <p class="LicenseLead">선택한 검증 지식과 상품 정보만 AI에 전달합니다. 형식 검증을 통과한 문제만 검수 대기로 저장되며, 검수 후 발행해야 시험에 출제됩니다.</p>

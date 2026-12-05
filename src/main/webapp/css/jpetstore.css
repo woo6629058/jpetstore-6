@@ -405,6 +405,43 @@ a.LicenseEntryButton, a.LicenseEntryButton:link, a.LicenseEntryButton:visited {
   font-weight: 600;
   text-decoration: none;
 }
+a.LicenseEntryButton.Secondary, a.LicenseEntryButton.Secondary:link, a.LicenseEntryButton.Secondary:visited {
+  background: #fff;
+  border: 1px solid #cbd3c2;
+  color: #171917;
+}
+a.LicenseEntryButton.Secondary:hover {
+  background: #f4f6f0;
+  color: #171917;
+}
+.CartLicenseNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 620px;
+  margin: 2ex auto;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  border: 1px solid #d7e8b5;
+  border-radius: 8px;
+  background: #f3f8e8;
+  text-align: left;
+}
+.CartLicenseNotice a.LicenseEntryButton, .CartLicenseNotice a.LicenseEntryButton:visited {
+  background: #a6ce39;
+  color: #171917;
+}
+.CartLicenseNotice a.LicenseEntryButton:hover {
+  background: #b7da60;
+  color: #171917;
+}
+.CartLicenseNotice p {
+  margin: 0;
+  padding: 0;
+  color: #171917;
+  font-size: 14px;
+}
 .LicenseEntry.Compact {
   max-width: 520px;
 }
@@ -417,6 +454,9 @@ a.LicenseEntryButton:hover {
 #MenuContent {
   white-space: nowrap;
 }
+#Logo { width: 27%; }
+#Menu { width: 49%; }
+#Search { width: 24%; }
 
 /* Member study and exam pages; keep the shared JPetStore header and colors. */
 #Catalog.License {
@@ -442,7 +482,6 @@ a.LicenseEntryButton:hover {
 .LicenseSummary div { flex: 1; min-width: 120px; }
 .LicenseSummary dt { color: #555; }
 .LicenseSummary dd { margin: 0; font-weight: bold; }
-.LicenseNotice { margin: 2ex 0; padding: 2ex; border-left: 4px solid #9b6900; background: #fff7df; }
 .LicenseNotice .SectionTitle { margin-top: 0; }
 .LicenseNav { display: flex; flex-wrap: wrap; gap: 1ex; margin: 2ex 0; }
 .LicenseNav a { display: inline-block; padding: .6ex 1ex; border: 1px solid #ccc; background: #fff; }

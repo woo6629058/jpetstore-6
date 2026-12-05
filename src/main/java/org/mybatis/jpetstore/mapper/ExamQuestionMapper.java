@@ -36,7 +36,4 @@ public interface ExamQuestionMapper {
   /** Bank questions given to a member for a product, with the latest time each was given. */
   List<QuestionUsage> getQuestionUsageList(@Param("userId") String userId, @Param("productId") String productId);
 
-  /** Removes records of an owned, locked exam during an explicit Goldfish reset. */
-  int deleteExamQuestionsByExam(long examId);
-
 }

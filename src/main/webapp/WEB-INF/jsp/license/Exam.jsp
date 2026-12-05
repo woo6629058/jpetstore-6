@@ -17,14 +17,21 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
 
-<div id="BackLink"><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}">학습 자료 보기</a></div>
-<div class="ClearFloat"></div>
 <div id="Catalog" class="License">
-    <header class="LicenseHeading"><p class="LicenseEyebrow">PET LICENSE</p><h2><c:out value="${product.name}" /> 시험</h2><p class="LicenseLead">배운 내용을 확인해 볼까요?</p></header>
-    <ol class="LicenseSteps" aria-label="학습 및 시험 순서"><li>1. 사전학습</li><li aria-current="step">2. 시험 응시</li><li>3. 결과 확인</li></ol>
-    <div class="LicensePanel"><p>전체 ${questions.size()}문제 / 총 100점 / 합격 기준 ${exam.passScore}점</p><p>모든 문제에 답변해 주세요. 제출 후에는 답변을 수정할 수 없습니다.</p><p>답변은 제출할 때 저장됩니다. 새로고침하거나 페이지를 벗어나면 입력 중인 답변은 사라질 수 있습니다.</p></div>
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}"><c:out value="${product.name}" /></a><span>/</span>시험</nav>
+    <div class="LicenseStudyIntro">
+    <figure class="LicensePetPortrait">
+        <img src="${pageContext.request.contextPath}/images/${studyImage}" alt="<c:out value='${product.name}' /> 상품 이미지" />
+    </figure>
+    <header class="LicenseHeading">
+        <h2><c:out value="${product.name}" /> 시험</h2>
+        <p class="LicenseLead">배운 내용을 확인해 볼까요?</p>
+        <p class="LicenseMeta">전체 ${questions.size()}문제 <span>·</span> 총 100점 <span>·</span> 합격 기준 ${exam.passScore}점</p>
+    </header>
+    </div>
+    <div class="LicensePanel"><p>모든 문제에 답변해 주세요. 제출 후에는 답변을 수정할 수 없습니다.</p><p>답변은 제출할 때 저장됩니다. 새로고침하거나 페이지를 벗어나면 입력 중인 답변은 사라질 수 있습니다.</p></div>
     <div id="exam-progress-panel" class="LicensePanel" hidden="hidden">
         <label for="exam-progress">답변 현황</label> <span id="exam-progress-text" aria-live="polite"></span>
         <progress id="exam-progress" max="${questions.size()}" value="0"></progress>
