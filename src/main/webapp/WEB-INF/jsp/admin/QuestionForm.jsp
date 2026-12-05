@@ -17,18 +17,15 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261205-2" />
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />
 
-<div id="BackLink">
-    <a href="${base}?productId=${fn:escapeXml(questionForm.productId)}#question-list">문제 목록으로</a>
-</div>
-<div class="ClearFloat"></div>
 
 <div id="Catalog" class="License Admin">
 
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${base}?productId=${fn:escapeXml(questionForm.productId)}#question-list">Admin</a><span>/</span><c:choose><c:when test="${question == null}">직접 작성</c:when><c:otherwise>문제 #${question.questionId}</c:otherwise></c:choose></nav>
     <header class="LicenseHeading">
         <c:choose>
             <c:when test="${question == null}"><h2>${fn:escapeXml(questionForm.productId)} 문제 직접 작성</h2></c:when>

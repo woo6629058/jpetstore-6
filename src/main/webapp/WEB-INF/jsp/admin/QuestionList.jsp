@@ -17,17 +17,22 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261204-3" />
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261204-1" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261205-2" />
 
 <div id="Catalog" class="License Admin">
 
+    <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span>Admin</nav>
     <header class="LicenseHeading">
         <h2>문제 은행</h2>
         <p class="LicenseLead">AI 초안을 검수해 발행하고, 상품별로 시험을 낼 수 있는지 확인합니다.</p>
     </header>
+    <nav class="LicenseNav LicenseStudyNav AdminNav" aria-label="문제 은행 메뉴">
+        <a href="#coverage">상품별 발행 현황</a>
+        <a href="#question-list">문제 목록</a>
+    </nav>
 
-    <h3 class="SectionTitle">상품별 발행 현황</h3>
+    <h3 class="SectionTitle" id="coverage">상품별 발행 현황</h3>
     <p class="Muted">실제 시험 출제 규칙(분야별 문항 수, 위험도별 책임구매 문항, 서술형 수)으로 확인합니다.</p>
     <div class="LicenseTableScroll">
     <table>
