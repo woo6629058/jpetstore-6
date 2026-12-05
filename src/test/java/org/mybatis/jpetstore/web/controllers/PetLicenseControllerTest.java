@@ -36,6 +36,7 @@ import org.mybatis.jpetstore.domain.Exam;
 import org.mybatis.jpetstore.domain.ExamStatus;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.service.AccountService;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
@@ -59,6 +60,8 @@ class PetLicenseControllerTest {
   private CatalogService catalogService;
   @Mock
   private CertificateService certificateService;
+  @Mock
+  private AccountService accountService;
   @InjectMocks
   private PetLicenseController controller;
   private MockHttpSession session;
@@ -164,5 +167,18 @@ class PetLicenseControllerTest {
     Account account = new Account();
     account.setUsername("j2ee");
     session.setAttribute("accountBean", new AccountSession(account, List.of(), true));
+  }
+
+  @Test
+  void certificateShowsNameOrIdAndVerificationMasksIt() {
+    org.mybatis.jpetstore.domain.Account account = new org.mybatis.jpetstore.domain.Account();
+    account.setFirstName("Gildong");
+    account.setLastName("Hong");
+
+    assertThat(PetLicenseController.displayName(account, "j2ee")).isEqualTo("Gildong Hong");
+    assertThat(PetLicenseController.displayName(new org.mybatis.jpetstore.domain.Account(), "j2ee")).isEqualTo("j2ee");
+    assertThat(PetLicenseController.displayName(null, "j2ee")).isEqualTo("j2ee");
+    assertThat(PetLicenseController.mask("Gildong Hong")).isEqualTo("G****** H***");
+    assertThat(PetLicenseController.mask("j2ee")).isEqualTo("j***");
   }
 }

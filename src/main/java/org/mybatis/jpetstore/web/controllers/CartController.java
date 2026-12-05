@@ -15,7 +15,9 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -29,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -58,6 +61,27 @@ public class CartController {
    *
    * @return the cart
    */
+  /**
+   * Products in the cart that the signed-in member holds a certificate for (FR-12 cart status).
+   */
+  @ModelAttribute("certifiedProducts")
+  public Set<String> certifiedProducts(HttpSession session) {
+    Set<String> certified = new HashSet<>();
+    Object value = session.getAttribute("accountBean");
+    Object cart = session.getAttribute("cart");
+    if (value instanceof AccountController.AccountSession account && account.isAuthenticated()
+        && cart instanceof Cart) {
+      for (CartItem cartItem : ((Cart) cart).getCartItemList()) {
+        Item item = cartItem.getItem();
+        if (item.getProduct() != null
+            && certificateService.canPurchase(account.getAccount().getUsername(), item.getProduct().getProductId())) {
+          certified.add(item.getProduct().getProductId());
+        }
+      }
+    }
+    return certified;
+  }
+
   private Cart getCart(HttpSession session) {
     Cart cart = (Cart) session.getAttribute("cart");
     if (cart == null) {
@@ -111,6 +135,9 @@ public class CartController {
     }
     AccountController.AccountSession account = (AccountController.AccountSession) session.getAttribute("accountBean");
     String userId = account != null && account.isAuthenticated() ? account.getAccount().getUsername() : null;
+    if (item.getProduct() != null && userId == null) {
+      return "redirect:/account";
+    }
     if (item.getProduct() != null) {
       try {
         certificateService.requirePurchaseEligibility(userId, item.getProduct().getProductId());
@@ -126,6 +153,7 @@ public class CartController {
       cart.addItem(item, catalogService.isItemInStock(workingItemId));
     }
     model.addAttribute("cart", cart);
+    model.addAttribute("certifiedProducts", certifiedProducts(session));
     return "cart/Cart";
   }
 
