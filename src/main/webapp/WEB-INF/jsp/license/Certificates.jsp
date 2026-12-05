@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-5" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-6" />
 
 <div id="Catalog" class="License">
         <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span>My Licenses</nav>
@@ -66,7 +66,7 @@
         <h3 class="SectionTitle" id="verify-title">인증서 진위 조회</h3>
         <form method="get" action="${pageContext.request.contextPath}/license/certificate">
             <label for="certNo">인증 번호</label>
-            <input id="certNo" name="certNo" maxlength="16" required="required" placeholder="16자리 인증 번호" />
+            <input id="certNo" name="certNo" maxlength="20" required="required" placeholder="PL-로 시작하는 인증 번호" />
             <input class="Button" type="submit" value="조회" />
         </form>
     </section>

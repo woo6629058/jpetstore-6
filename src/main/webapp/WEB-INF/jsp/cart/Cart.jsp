@@ -52,7 +52,8 @@
                         <td><a href="${pageContext.request.contextPath}/catalog/viewItem?itemId=${cartItem.item.itemId}">${cartItem.item.itemId}</a></td>
                         <td>${cartItem.item.product.productId}</td>
                         <td>${cartItem.item.attribute1} ${cartItem.item.attribute2} ${cartItem.item.attribute3} ${cartItem.item.attribute4}
-                            ${cartItem.item.attribute5} ${cartItem.item.product.name}</td>
+                            ${cartItem.item.attribute5} ${cartItem.item.product.name}
+                            <c:choose><c:when test="${certifiedProducts.contains(cartItem.item.product.productId)}"><span class="LicenseEntryStatus Ready">인증됨</span></c:when><c:otherwise><span class="LicenseEntryStatus Preparing">미인증</span></c:otherwise></c:choose></td>
                         <td>${cartItem.inStock}</td>
                         <td><input type="text" size="3" name="${cartItem.item.itemId}" value="${cartItem.quantity}" /></td>
                         <td>$<fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0.00" /></td>

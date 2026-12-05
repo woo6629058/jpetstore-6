@@ -15,6 +15,7 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.io.IOException;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,8 +26,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.mybatis.jpetstore.domain.Account;
 import org.mybatis.jpetstore.domain.Answer;
 import org.mybatis.jpetstore.domain.Certificate;
 import org.mybatis.jpetstore.domain.Exam;
@@ -36,6 +39,7 @@ import org.mybatis.jpetstore.domain.ExamStatus;
 import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.service.AccountService;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.CertificateService;
 import org.mybatis.jpetstore.service.ExamService;
@@ -66,14 +70,16 @@ public class PetLicenseController {
   private final GradingService gradingService;
   private final CatalogService catalogService;
   private final CertificateService certificateService;
+  private final AccountService accountService;
 
   public PetLicenseController(StudyService studyService, ExamService examService, GradingService gradingService,
-      CatalogService catalogService, CertificateService certificateService) {
+      CatalogService catalogService, CertificateService certificateService, AccountService accountService) {
     this.studyService = studyService;
     this.examService = examService;
     this.gradingService = gradingService;
     this.catalogService = catalogService;
     this.certificateService = certificateService;
+    this.accountService = accountService;
   }
 
   @ModelAttribute("licenseToken")
@@ -185,6 +191,8 @@ public class PetLicenseController {
     if (exam.getStatus() == ExamStatus.READY) {
       return "redirect:/license/exam?examId=" + examId;
     }
+    Account member = ((AccountSession) session.getAttribute("accountBean")).getAccount();
+    model.addAttribute("memberName", displayName(member, userId));
     model.addAttribute("exam", exam);
     Product product = catalogService.getProduct(exam.getProductId());
     model.addAttribute("product", product);
@@ -237,9 +245,11 @@ public class PetLicenseController {
   public String certificate(@RequestParam String certNo, Model model) {
     Certificate certificate = certificateService.getByNumber(certNo);
     if (certificate == null) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+      model.addAttribute("certNo", certNo);
+      return "license/Certificate";
     }
     certificateView(certificate, model);
+    model.addAttribute("holderName", mask(String.valueOf(model.getAttribute("holderName"))));
     return "license/Certificate";
   }
 
@@ -260,7 +270,43 @@ public class PetLicenseController {
     model.addAttribute("exam", exam);
     model.addAttribute("product", product);
     model.addAttribute("certificateImage", studyImage(product));
+    model.addAttribute("holderName",
+        displayName(accountService.getAccount(certificate.getUserId()), certificate.getUserId()));
     return "license/CertificatePrint";
+  }
+
+  /** The member's name if registered, otherwise the user id. */
+  static String displayName(Account account, String userId) {
+    if (account == null) {
+      return userId;
+    }
+    String name = ((account.getFirstName() == null ? "" : account.getFirstName()) + " "
+        + (account.getLastName() == null ? "" : account.getLastName())).trim();
+    return name.isEmpty() ? userId : name;
+  }
+
+  /** Public verification shows only the first letter of each word (FR-10: no personal information). */
+  static String mask(String name) {
+    StringBuilder masked = new StringBuilder();
+    for (String word : name.trim().split("\\s+")) {
+      if (masked.length() > 0) {
+        masked.append(' ');
+      }
+      masked.append(word, 0, Math.min(1, word.length())).append("*".repeat(Math.max(0, word.length() - 1)));
+    }
+    return masked.toString();
+  }
+
+  /**
+   * A signed-out visitor goes to the sign-in page instead of a bare 401 page; other statuses keep Tomcat's error page.
+   */
+  @ExceptionHandler(ResponseStatusException.class)
+  public String status(ResponseStatusException exception, HttpServletResponse response) throws IOException {
+    if (exception.getStatus() == HttpStatus.UNAUTHORIZED) {
+      return "redirect:/account";
+    }
+    response.sendError(exception.getRawStatusCode());
+    return null;
   }
 
   @ExceptionHandler(IllegalStateException.class)

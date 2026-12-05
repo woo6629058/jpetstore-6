@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-5" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-6" />
 
 <div id="Catalog" class="License">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}"><c:out value="${product.name}" /></a><span>/</span>시험 결과</nav>
@@ -27,7 +27,7 @@
     </figure>
     <header class="LicenseHeading">
         <h2><c:out value="${product.name}" /> 시험 결과</h2>
-        <p class="LicenseMeta">응시일 <fmt:formatDate value="${exam.submittedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /> <span>·</span> <a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}#exam-guide">응시 이력 보기</a></p>
+        <p class="LicenseMeta">응시자 <c:out value="${memberName}" /> <span>·</span> 응시일 <fmt:formatDate value="${exam.submittedAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /> <span>·</span> <a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}#exam-guide">응시 이력 보기</a></p>
     </header>
     </div>
     <c:choose>
@@ -49,7 +49,7 @@
                     <dl class="LicenseResultFacts">
                         <div><dt>합격 기준</dt><dd>${exam.passScore}점</dd></div>
                         <c:choose>
-                            <c:when test="${exam.result == 'PASS'}"><div><dt>결과</dt><dd>기준보다 ${exam.totalScore - exam.passScore}점 높음</dd></div></c:when>
+                            <c:when test="${exam.result == 'PASS'}"><div><dt>결과</dt><dd>기준보다 ${exam.totalScore - exam.passScore}점 높음</dd></div><c:if test="${not empty certificate}"><div><dt>인증 번호</dt><dd><c:out value="${certificate.certNo}" /></dd></div></c:if></c:when>
                             <c:otherwise><div><dt>합격까지</dt><dd>${exam.passScore - exam.totalScore}점 부족</dd></div>
                                 <div><dt>재응시 가능</dt><dd><fmt:formatDate value="${exam.retryAvailableAt}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Seoul" /></dd></div></c:otherwise>
                         </c:choose>
@@ -59,7 +59,7 @@
                         <c:if test="${exam.result == 'PASS' and not empty certificate}"><a class="Button" href="${pageContext.request.contextPath}/license/certificate/print?certNo=${certificate.certNo}">인증서 보기</a>
                         <a class="Button Secondary" href="${pageContext.request.contextPath}/license/certificates">My Licenses</a></c:if>
                         <c:if test="${exam.result == 'FAIL'}"><a class="Button" href="${pageContext.request.contextPath}/license/study?productId=${exam.productId}">다시 학습하기</a></c:if>
-                        <button class="Button Secondary" type="button" onclick="window.print()">결과 인쇄</button>
+                        <button class="Button Secondary" type="button" onclick="window.print()">학습 결과 PDF</button>
                     </div>
                 </div>
             </div>
@@ -87,4 +87,5 @@
     </c:choose>
 </div>
 <div class="PageEnd"></div>
+<script>document.title = "PetLicense_Result_${exam.productId}_${exam.examId}";</script>
 <%@ include file="../common/IncludeBottom.jsp"%>

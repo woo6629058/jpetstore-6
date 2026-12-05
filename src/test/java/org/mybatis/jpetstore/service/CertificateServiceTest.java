@@ -54,7 +54,7 @@ class CertificateServiceTest {
 
     Certificate certificate = service.issueForPassedExam("j2ee", 1L);
 
-    assertThat(certificate.getCertNo()).matches("[0-9A-F]{16}");
+    assertThat(certificate.getCertNo()).matches("PL-[0-9A-F]{16}");
     assertThat(certificate.getProductId()).isEqualTo("FI-FW-02");
     assertThat(certificate.getScore()).isEqualTo(90);
     verify(certificateMapper).insertCertificate(certificate);
@@ -92,8 +92,9 @@ class CertificateServiceTest {
   }
 
   @Test
-  void lookupAcceptsOnlySixteenHexDigits() {
+  void lookupRejectsMalformedNumbers() {
     assertThat(service.getByNumber("not-a-number")).isNull();
+    assertThat(service.getByNumber("PL-20261205-0001")).isNull();
     assertThat(service.getByNumber(null)).isNull();
     verify(certificateMapper, never()).getCertificateByCertNo(any());
   }

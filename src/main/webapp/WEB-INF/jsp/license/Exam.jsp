@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-5" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-6" />
 
 <div id="Catalog" class="License">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}"><c:out value="${product.name}" /></a><span>/</span>시험</nav>
@@ -27,7 +27,7 @@
     </figure>
     <header class="LicenseHeading">
         <h2><c:out value="${product.name}" /> 시험</h2>
-        <p class="LicenseLead">배운 내용을 확인해 볼까요?</p>
+        <p class="LicenseLead">모든 문제에 답한 뒤 제출해 주세요.</p>
         <p class="LicenseMeta">전체 ${questions.size()}문제 <span>·</span> 총 100점 <span>·</span> 합격 기준 ${exam.passScore}점</p>
     </header>
     </div>
