@@ -17,7 +17,7 @@
 --%>
 <%@ page pageEncoding="UTF-8"%>
 <%@ include file="../common/IncludeTop.jsp"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-5" />
 
 <div id="Catalog" class="License">
     <nav class="LicenseBreadcrumb" aria-label="현재 위치">Pet License<span>/</span><a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=${product.categoryId}"><c:out value="${product.categoryId}" /></a><span>/</span><a href="${pageContext.request.contextPath}/license/study?productId=${product.productId}"><c:out value="${product.name}" /></a><span>/</span>시험 결과</nav>

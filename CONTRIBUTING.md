@@ -6,8 +6,8 @@
 
 간소화된 Git Flow를 사용합니다.
 
-- `master`: 최종본 브랜치입니다. 발표, 제출, 배포할 상태만 반영합니다.
-- `develop`: 기능 통합 및 테스트용 브랜치입니다. `develop`에 반영되면 GitHub Actions(Deploy)가 서버(http://3.39.9.92:8080/jpetstore/)에 자동 배포합니다. 반영까지 5~10분 걸립니다.
+- `master`: 최종본 브랜치입니다. 발표, 제출, 배포할 상태만 반영합니다. `master`에 반영되면 GitHub Actions(Deploy)가 서버(http://3.39.9.92:8080/jpetstore/)에 자동 배포합니다.
+- `develop`: 기능 통합 및 테스트용 브랜치입니다.
 - `feat/*`, `fix/*` 등: 작업 브랜치입니다. 항상 `develop`에서 만듭니다.
 - 기본 흐름은 `feat/*` -> PR -> `develop` -> 최종 반영 시 PR -> `master`입니다.
 - `master`와 `develop`에는 직접 push하지 않습니다.
