@@ -342,14 +342,6 @@ body>#Banner {
   margin-top: 2ex;
 }
 
-/* a label and buttons on one line, vertically centered (ex. "FI-FW-02 문제 추가 [직접 작성] [AI 초안 생성]") */
-.ActionRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1ex;
-}
-
 /* Pet License entry on product and item pages; same palette as the study/exam pages (license.css) */
 .LicenseEntry {
   display: flex;
@@ -474,14 +466,7 @@ a.LicenseEntryButton:hover {
 .License h4 { margin: 0 0 1ex; }
 .License p { padding: 1ex 0; }
 .License [hidden] { display: none !important; }
-.LicenseSteps { display: flex; flex-wrap: wrap; gap: 1ex; padding: 0; list-style: none; }
-.LicenseSteps li { flex: 1; padding: 1ex; background: #ececec; text-align: center; }
-.LicenseSteps [aria-current="step"] { background: #005e21; color: #fff; font-weight: bold; }
 .LicensePanel, .LicenseQuestion { margin: 2ex 0; padding: 2ex; border: 1px solid #ccc; background: #f8f8f8; }
-.LicenseSummary { display: flex; flex-wrap: wrap; gap: 2ex; margin: 0; }
-.LicenseSummary div { flex: 1; min-width: 120px; }
-.LicenseSummary dt { color: #555; }
-.LicenseSummary dd { margin: 0; font-weight: bold; }
 .LicenseNotice .SectionTitle { margin-top: 0; }
 .LicenseNav { display: flex; flex-wrap: wrap; gap: 1ex; margin: 2ex 0; }
 .LicenseNav a { display: inline-block; padding: .6ex 1ex; border: 1px solid #ccc; background: #fff; }

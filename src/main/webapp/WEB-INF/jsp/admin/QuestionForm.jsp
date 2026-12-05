@@ -17,7 +17,7 @@
 --%>
 <%@ include file="../common/IncludeTop.jsp"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-4" />
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/license.css?v=20261205-5" />
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css?v=20261205-2" />
 
 <c:set var="base" value="${pageContext.request.contextPath}/admin/questions" />

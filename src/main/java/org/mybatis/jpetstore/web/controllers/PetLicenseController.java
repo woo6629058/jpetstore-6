@@ -33,7 +33,6 @@ import org.mybatis.jpetstore.domain.Exam;
 import org.mybatis.jpetstore.domain.ExamQuestion;
 import org.mybatis.jpetstore.domain.ExamResult;
 import org.mybatis.jpetstore.domain.ExamStatus;
-import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Knowledge;
 import org.mybatis.jpetstore.domain.KnowledgeArea;
 import org.mybatis.jpetstore.domain.Product;
@@ -59,7 +58,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/license")
 public class PetLicenseController {
 
-  private static final Pattern IMAGE_SOURCE = Pattern.compile("(?i)\\bsrc\\s*=\\s*[\\\"']?([^\\\"'\\s>]+)");
+  private static final Pattern PRODUCT_IMAGE = Pattern
+      .compile("images/((?:bird|cat|dog|fish|snake|lizard)[1-6]\\.gif)");
 
   private final StudyService studyService;
   private final ExamService examService;
@@ -256,28 +256,11 @@ public class PetLicenseController {
   private String certificateView(Certificate certificate, Model model) {
     Exam exam = examService.getOwnedExam(certificate.getUserId(), certificate.getExamId());
     Product product = catalogService.getProduct(certificate.getProductId());
-    List<Item> items = catalogService.getItemListByProduct(certificate.getProductId());
-    Item certificateItem = items.isEmpty() ? null : items.get(0);
     model.addAttribute("certificate", certificate);
     model.addAttribute("exam", exam);
     model.addAttribute("product", product);
-    model.addAttribute("certificateItem", certificateItem);
-    model.addAttribute("certificateImage",
-        imageFilename(certificateItem == null ? product : certificateItem.getProduct()));
+    model.addAttribute("certificateImage", studyImage(product));
     return "license/CertificatePrint";
-  }
-
-  private String imageFilename(Product product) {
-    if (product == null || product.getDescription() == null) {
-      return null;
-    }
-    Matcher matcher = IMAGE_SOURCE.matcher(product.getDescription());
-    if (!matcher.find()) {
-      return null;
-    }
-    String source = matcher.group(1);
-    String filename = source.substring(source.lastIndexOf('/') + 1);
-    return filename.matches("[A-Za-z0-9._-]+") ? filename : null;
   }
 
   @ExceptionHandler(IllegalStateException.class)
@@ -294,8 +277,7 @@ public class PetLicenseController {
       return "fish2.gif";
     }
     if (product.getDescription() != null) {
-      java.util.regex.Matcher image = java.util.regex.Pattern
-          .compile("images/((?:bird|cat|dog|fish|snake|lizard)[1-6]\\.gif)").matcher(product.getDescription());
+      Matcher image = PRODUCT_IMAGE.matcher(product.getDescription());
       if (image.find()) {
         return image.group(1);
       }
