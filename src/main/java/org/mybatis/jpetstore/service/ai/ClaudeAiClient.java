@@ -251,6 +251,14 @@ public class ClaudeAiClient implements AiClient {
 
   private List<String> strings(JsonNode node) {
     List<String> values = new ArrayList<>();
+    // the model sometimes sends a single string where the schema asks for an array, e.g. an essay's model answer
+    if (node.isTextual()) {
+      String text = node.asText().trim();
+      if (!text.isEmpty()) {
+        values.add(text);
+      }
+      return values;
+    }
     for (JsonNode value : node) {
       String text = value.asText("").trim();
       if (!text.isEmpty()) {
